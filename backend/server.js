@@ -23,6 +23,7 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/host', hostRoutes);
 
+
 const PORT = process.env.PORT || 5000;
 
 app.get('/', (req, res) => {

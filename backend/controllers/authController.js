@@ -18,6 +18,12 @@ const registerUser = async (req, res) => {
             });
         }
 
+        if (role && !['guest', 'host'].includes(role)) {
+            return res.status(400).json({
+                message: 'Invalid account role'
+            });
+        }
+
         const normalizedEmail = email.trim().toLowerCase();
 
         const existingUser = await User.findOne({
@@ -100,9 +106,14 @@ const loginUser = async (req, res) => {
         }
 
         const token = jwt.sign(
-            { id: user._id, role: user.role },
+            {
+                id: user._id,
+                role: user.role
+            },
             process.env.JWT_SECRET,
-            { expiresIn: '1d' }
+            {
+                expiresIn: '1d'
+            }
         );
 
         res.status(200).json({
@@ -123,4 +134,35 @@ const loginUser = async (req, res) => {
     }
 };
 
-module.exports = { registerUser, loginUser };
+const getProfile = async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id)
+            .select('name email role');
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        res.status(200).json({
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: 'Failed to load user profile'
+        });
+    }
+};
+
+module.exports = {
+    registerUser,
+    loginUser,
+    getProfile
+};

@@ -1,0 +1,524 @@
+/* =========================================
+   PROPERTY DETAILS PAGE
+========================================= */
+
+.property-details-page {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 35px 24px 70px;
+    box-sizing: border-box;
+    color: #222222;
+}
+
+.property-details-page * {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   BACK BUTTON
+========================================= */
+
+.property-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 22px;
+    color: #555555;
+    font-size: 15px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.property-back:hover {
+    color: #ff385c;
+}
+
+/* =========================================
+   PROPERTY TITLE
+========================================= */
+
+.property-details-header {
+    margin-bottom: 25px;
+}
+
+.property-details-header h1 {
+    font-size: 34px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.property-details-location {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #717171;
+    font-size: 16px;
+    margin: 0;
+}
+
+/* =========================================
+   PROPERTY IMAGE
+========================================= */
+
+.property-details-image {
+    width: 100%;
+    height: 480px;
+    overflow: hidden;
+    border-radius: 20px;
+    margin-bottom: 35px;
+    background: #f5f5f5;
+}
+
+.property-details-image img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.property-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: #f5f5f5;
+    color: #717171;
+    font-size: 16px;
+}
+
+/* =========================================
+   MAIN PROPERTY LAYOUT
+========================================= */
+
+.property-details-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+    gap: 60px;
+    margin-top: 15px;
+}
+
+/* =========================================
+   PROPERTY INFORMATION
+========================================= */
+
+.property-details-info {
+    min-width: 0;
+}
+
+.property-info-section {
+    padding: 28px 0;
+    border-bottom: 1px solid #dddddd;
+}
+
+.property-info-section:first-child {
+    padding-top: 0;
+}
+
+.property-info-section:last-child {
+    border-bottom: none;
+}
+
+.property-info-section h2 {
+    font-size: 25px;
+    font-weight: 600;
+    margin: 0 0 14px;
+    line-height: 1.4;
+}
+
+.property-info-section p {
+    color: #555555;
+    font-size: 16px;
+    line-height: 1.8;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   AMENITIES
+========================================= */
+
+.amenities-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.amenity-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: #f8f8f8;
+    border: 1px solid #eeeeee;
+    border-radius: 12px;
+    font-size: 15px;
+    transition: all 0.2s ease;
+}
+
+.amenity-item svg {
+    flex-shrink: 0;
+    color: #222222;
+}
+
+.amenity-item span {
+    overflow-wrap: anywhere;
+}
+
+.amenity-item:hover {
+    background: #fff0f3;
+    border-color: #ff385c;
+}
+
+/* =========================================
+   BOOKING CARD
+========================================= */
+
+.property-details-page .booking-card {
+    width: 100%;
+    min-width: 0;
+    padding: 26px;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+    position: sticky;
+    top: 110px;
+}
+
+.booking-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 25px;
+}
+
+.booking-price strong {
+    font-size: 29px;
+    font-weight: 700;
+    color: #222222;
+}
+
+.booking-price span {
+    font-size: 15px;
+    font-weight: 400;
+    color: #717171;
+}
+
+/* =========================================
+   BOOKING INPUTS
+========================================= */
+
+.booking-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.booking-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.booking-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #222222;
+}
+
+.booking-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 10px;
+    border: 1px solid #cccccc;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #222222;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.booking-field input:focus {
+    border-color: #ff385c;
+    box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.10);
+}
+
+.booking-field input:disabled {
+    background: #f5f5f5;
+    cursor: not-allowed;
+}
+
+.booking-field input[type="date"] {
+    color-scheme: light;
+}
+
+.booking-field input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+}
+
+/* =========================================
+   RESERVE BUTTON
+========================================= */
+
+.reserve-button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 22px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(
+        135deg,
+        #ff385c,
+        #e31c5f
+    );
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.reserve-button:hover:not(:disabled) {
+    background: linear-gradient(
+        135deg,
+        #e31c5f,
+        #d70466
+    );
+    transform: translateY(-1px);
+    box-shadow: 0 5px 15px rgba(255, 56, 92, 0.25);
+}
+
+.reserve-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.booking-note {
+    margin: 15px 0 0;
+    color: #717171;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* =========================================
+   VIEW MY BOOKINGS BUTTON
+========================================= */
+
+.view-bookings-link {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    margin-top: 16px;
+    border: 1px solid #ff385c;
+    border-radius: 10px;
+    color: #ff385c;
+    background: #fff0f3;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.view-bookings-link:hover {
+    background: #ff385c;
+    color: #ffffff;
+}
+
+/* =========================================
+   BOOKING PRICE BREAKDOWN
+========================================= */
+
+.booking-price-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.property-details-page .price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #222222;
+    font-size: 15px;
+}
+
+.price-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 22px;
+    margin-top: 4px;
+    border-top: 1px solid #dddddd;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* =========================================
+   BOOKING ERROR AND SUCCESS
+========================================= */
+
+.booking-error {
+    margin-top: 15px;
+    padding: 14px;
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+    background: #fff1f2;
+    color: #be123c;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.booking-success {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 15px;
+    padding: 14px;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.booking-success svg {
+    flex-shrink: 0;
+}
+
+/* =========================================
+   LOADING AND ERROR STATES
+========================================= */
+
+.property-loading {
+    padding: 60px 20px;
+    text-align: center;
+    color: #717171;
+    font-size: 18px;
+}
+
+.property-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 35px 20px;
+    border: 1px solid #fecdd3;
+    border-radius: 16px;
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.property-error h2 {
+    font-size: 18px;
+    margin: 0;
+}
+
+/* =========================================
+   TABLET RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1024px) {
+
+    .property-details-layout {
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 30px;
+    }
+
+    .property-details-image {
+        height: 420px;
+    }
+
+    .property-details-page .booking-card {
+        padding: 20px;
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+
+    .property-details-page {
+        padding: 24px 16px 50px;
+    }
+
+    .property-details-header h1 {
+        font-size: 26px;
+    }
+
+    .property-details-image {
+        height: 300px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .property-details-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+    }
+
+    .property-info-section h2 {
+        font-size: 22px;
+    }
+
+    .property-details-page .booking-card {
+        position: static;
+        padding: 22px;
+    }
+
+    .amenities-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 400px) {
+
+    .property-details-image {
+        height: 230px;
+    }
+
+    .amenities-grid,
+    .booking-dates {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .booking-price strong {
+        font-size: 25px;
+    }
+
+    .property-details-page .booking-card {
+        padding: 18px;
+    }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .property-details-page * {
+        transition: none;
+    }
+}

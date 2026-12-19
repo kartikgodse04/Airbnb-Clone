@@ -1,0 +1,637 @@
+/* Main dashboard */
+
+.host-dashboard {
+    max-width: 1400px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 40px 48px 70px;
+    color: #222222;
+}
+
+.host-back {
+    display: inline-block;
+    color: #717171;
+    text-decoration: none;
+    margin-bottom: 28px;
+    font-size: 15px;
+}
+
+.host-back:hover {
+    color: #ff385c;
+}
+
+.host-header {
+    margin-bottom: 35px;
+}
+
+.host-label {
+    display: inline-block;
+    color: #ff385c;
+    background: #fff0f3;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 15px;
+}
+
+.host-header h1 {
+    font-size: 36px;
+    margin: 0 0 12px;
+    font-weight: 700;
+}
+
+.host-header p {
+    color: #717171;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Dashboard statistics */
+
+.host-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.host-stat-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.host-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+.host-stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.host-stat-icon.pink {
+    color: #ff385c;
+    background: #fff0f3;
+}
+
+.host-stat-icon.blue {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.host-stat-icon.green {
+    color: #16a34a;
+    background: #f0fdf4;
+}
+
+.host-stat-icon.orange {
+    color: #d97706;
+    background: #fffbeb;
+}
+
+.host-stat-icon.red {
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+.host-stat-icon.purple {
+    color: #9333ea;
+    background: #faf5ff;
+}
+
+.host-stat-card p {
+    font-size: 14px;
+    color: #717171;
+    margin-bottom: 10px;
+}
+
+.host-stat-card h2 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* My properties section */
+
+.host-properties {
+    margin-top: 50px;
+}
+
+.host-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.host-section-header h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.host-section-header p {
+    color: #717171;
+    font-size: 15px;
+}
+
+/* Add property button */
+
+.host-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #ff385c, #e61e4d);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.25s;
+    box-shadow: 0 5px 15px rgba(255, 56, 92, 0.2);
+}
+
+.host-add-button:hover {
+    background: #e61e4d;
+    transform: translateY(-2px);
+}
+
+/* Property grid */
+
+.host-property-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.host-property-card {
+    min-width: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.05);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.host-property-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Property image size */
+
+.host-property-card .host-property-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 230px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.host-property-content {
+    padding: 22px;
+}
+
+.host-status {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 20px;
+    margin-bottom: 15px;
+}
+
+.host-status.available {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.host-status.unavailable {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.host-property-content h3 {
+    font-size: 19px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.host-property-location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #717171;
+    font-size: 14px;
+}
+
+.host-property-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 18px 0;
+    color: #717171;
+    font-size: 13px;
+}
+
+.host-property-features span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.host-property-price {
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.host-property-price span {
+    font-size: 14px;
+    font-weight: 400;
+    color: #717171;
+}
+
+/* View, Edit and Delete buttons */
+
+.host-property-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.host-action-view,
+.host-action-edit,
+.host-action-delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.2s;
+    min-width: 0;
+}
+
+.host-action-view {
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #222222;
+}
+
+.host-action-view:hover {
+    background: #222222;
+    color: #ffffff;
+}
+
+.host-action-edit {
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.host-action-edit:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.host-action-delete {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.host-action-delete:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+/* Empty properties */
+
+.host-empty {
+    padding: 60px 20px;
+    text-align: center;
+    background: #fafafa;
+    border: 1px dashed #d1d5db;
+    border-radius: 20px;
+    color: #717171;
+}
+
+.host-empty h3 {
+    color: #222222;
+    margin: 15px 0 10px;
+}
+
+.host-message {
+    text-align: center;
+    padding: 70px 20px;
+    color: #717171;
+}
+
+/* Success and error messages */
+
+.host-success-message,
+.host-error-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.host-success-message {
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+.host-error-message {
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.host-success-message span,
+.host-error-message span {
+    flex: 1;
+}
+
+.host-success-message button,
+.host-error-message button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* Delete confirmation popup */
+
+.host-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.host-delete-modal {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 35px;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    animation: hostModalOpen 0.25s ease;
+}
+
+@keyframes hostModalOpen {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.host-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    border: none;
+    background: #f3f4f6;
+    color: #717171;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.host-delete-icon {
+    width: 75px;
+    height: 75px;
+    background: #fef2f2;
+    color: #dc2626;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+}
+
+.host-delete-modal h2 {
+    font-size: 26px;
+    margin-bottom: 15px;
+    color: #222222;
+}
+
+.host-delete-modal p {
+    color: #717171;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 10px;
+}
+
+.host-delete-modal strong {
+    color: #222222;
+}
+
+.host-modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.host-modal-cancel,
+.host-modal-confirm {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.host-modal-cancel {
+    background: #ffffff;
+    color: #222222;
+    border: 1px solid #d1d5db;
+}
+
+.host-modal-cancel:hover {
+    background: #f3f4f6;
+}
+
+.host-modal-confirm {
+    border: none;
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.host-modal-confirm:hover {
+    background: #b91c1c;
+}
+
+.host-modal-confirm:disabled,
+.host-modal-cancel:disabled,
+.host-modal-close:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Tablet responsive design */
+
+@media (max-width: 1000px) {
+    .host-dashboard {
+        padding: 30px 25px 60px;
+    }
+
+    .host-stats-grid,
+    .host-property-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile responsive design */
+
+@media (max-width: 600px) {
+    .host-dashboard {
+        padding: 25px 18px 50px;
+    }
+
+    .host-header h1 {
+        font-size: 28px;
+    }
+
+    .host-stats-grid,
+    .host-property-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .host-stat-card {
+        padding: 20px;
+    }
+
+    .host-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .host-add-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .host-property-card .host-property-image {
+        height: 220px;
+    }
+
+    .host-delete-modal {
+        padding: 25px;
+    }
+
+    .host-modal-actions {
+        flex-direction: column;
+    }
+
+    .host-property-actions {
+        gap: 5px;
+    }
+
+    .host-action-view,
+    .host-action-edit,
+    .host-action-delete {
+        padding: 10px 5px;
+        font-size: 12px;
+    }
+}
+/* Manage Bookings Button */
+
+.host-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.host-manage-bookings {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(
+        135deg,
+        #ff385c,
+        #e61e4d
+    );
+    color: #ffffff;
+    padding: 15px 24px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 5px 15px rgba(255, 56, 92, 0.2);
+    transition: 0.25s;
+}
+
+.host-manage-bookings:hover {
+    background: #e61e4d;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+
+    .host-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .host-manage-bookings {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

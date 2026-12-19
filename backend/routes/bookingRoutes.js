@@ -7,15 +7,14 @@ const {
     cancelBooking
 } = require('../controllers/bookingController');
 
-const { protect } = require('../middleware/authMiddleware');
+const {
+    protect
+} = require('../middleware/authMiddleware');
 
-// Create booking
 router.post('/', protect, createBooking);
 
-// Get my bookings
 router.get('/my-bookings', protect, getMyBookings);
 
-// Cancel booking
 router.put('/:id/cancel', protect, cancelBooking);
 
 module.exports = router;

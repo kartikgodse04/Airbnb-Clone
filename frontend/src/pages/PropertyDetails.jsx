@@ -1,0 +1,783 @@
+import { useEffect, useState } from 'react';
+
+import {
+    Link,
+    useParams,
+    useNavigate
+} from 'react-router-dom';
+
+import {
+    ArrowLeft,
+    MapPin,
+    Check,
+    CheckCircle,
+    AlertCircle
+} from 'lucide-react';
+
+import { useAuth } from '../context/AuthContext';
+
+import api from '../services/api';
+
+import PropertyReviews from '../components/PropertyReviews';
+
+import '../styles/PropertyDetails.css';
+
+function PropertyDetails() {
+
+    const { id } = useParams();
+
+    const navigate = useNavigate();
+
+    const { user } = useAuth();
+
+    const [property, setProperty] = useState(null);
+
+    const [loading, setLoading] = useState(true);
+
+    const [loadError, setLoadError] = useState('');
+
+    const [checkIn, setCheckIn] = useState('');
+
+    const [checkOut, setCheckOut] = useState('');
+
+    const [guests, setGuests] = useState(1);
+
+    const [bookingLoading, setBookingLoading] = useState(false);
+
+    const [error, setError] = useState('');
+
+    const [success, setSuccess] = useState('');
+
+    // Fetch property details
+
+    useEffect(() => {
+
+        const fetchProperty = async () => {
+
+            try {
+
+                setLoading(true);
+                setLoadError('');
+                setError('');
+                setSuccess('');
+                setProperty(null);
+                setCheckIn('');
+                setCheckOut('');
+                setGuests(1);
+
+                const response = await api.get(
+                    `/properties/${id}`
+                );
+
+                setProperty(response.data);
+
+            } catch (err) {
+
+                setLoadError(
+                    err.response?.data?.message ||
+                    'Failed to load property details'
+                );
+
+            } finally {
+
+                setLoading(false);
+
+            }
+
+        };
+
+        fetchProperty();
+
+    }, [id]);
+
+    // Get local date
+
+    const getLocalDate = () => {
+
+        const date = new Date();
+
+        const year = date.getFullYear();
+
+        const month = String(
+            date.getMonth() + 1
+        ).padStart(2, '0');
+
+        const day = String(
+            date.getDate()
+        ).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+
+    };
+
+    const today = getLocalDate();
+
+    // Calculate total nights
+
+    const calculateNights = () => {
+
+        if (!checkIn || !checkOut) {
+
+            return 0;
+
+        }
+
+        const startDate = new Date(checkIn);
+
+        const endDate = new Date(checkOut);
+
+        const difference =
+            endDate.getTime() - startDate.getTime();
+
+        const nights = Math.ceil(
+            difference / (1000 * 60 * 60 * 24)
+        );
+
+        return Math.max(nights, 0);
+
+    };
+
+    const nights = calculateNights();
+
+    const price = Number(property?.price || 0);
+
+    const serviceFee = 0;
+
+    const totalPrice = (price * nights) + serviceFee;
+
+    // Format price
+
+    const formatPrice = (amount) => {
+
+        return Number(amount).toLocaleString('en-IN');
+
+    };
+
+    // Handle check-in date
+
+    const handleCheckIn = (event) => {
+
+        const selectedDate = event.target.value;
+
+        setCheckIn(selectedDate);
+
+        setError('');
+        setSuccess('');
+
+        if (checkOut && checkOut <= selectedDate) {
+
+            setCheckOut('');
+
+        }
+
+    };
+
+    // Create booking
+
+    const handleBooking = async (event) => {
+
+        event.preventDefault();
+
+        setError('');
+        setSuccess('');
+
+        // Check login
+
+        if (!user) {
+
+            navigate('/login');
+
+            return;
+
+        }
+
+        // Only guests can reserve
+
+        if (user.role !== 'guest') {
+
+            setError('Only guests can book properties');
+
+            return;
+
+        }
+
+        // Check property availability
+
+        if (!property?.isAvailable) {
+
+            setError(
+                'This property is currently unavailable'
+            );
+
+            return;
+
+        }
+
+        // Validate dates
+
+        if (!checkIn || !checkOut) {
+
+            setError(
+                'Please select check-in and checkout dates'
+            );
+
+            return;
+
+        }
+
+        if (checkIn < today) {
+
+            setError(
+                'Check-in date cannot be in the past'
+            );
+
+            return;
+
+        }
+
+        if (checkOut <= checkIn) {
+
+            setError(
+                'Checkout must be after check-in'
+            );
+
+            return;
+
+        }
+
+        // Validate guests
+
+        const guestCount = Number(guests);
+
+        if (
+            !Number.isInteger(guestCount) ||
+            guestCount < 1
+        ) {
+
+            setError(
+                'Please enter a valid number of guests'
+            );
+
+            return;
+
+        }
+
+        if (guestCount > property.maxGuests) {
+
+            setError(
+                `Maximum ${property.maxGuests} guests allowed`
+            );
+
+            return;
+
+        }
+
+        setBookingLoading(true);
+
+        try {
+
+            const response = await api.post(
+                '/bookings',
+                {
+                    property: property._id,
+                    checkIn,
+                    checkOut,
+                    guests: guestCount
+                }
+            );
+
+            setSuccess(
+                response.data.message ||
+                'Booking created successfully'
+            );
+
+        } catch (err) {
+
+            setError(
+                err.response?.data?.message ||
+                'Failed to create booking'
+            );
+
+        } finally {
+
+            setBookingLoading(false);
+
+        }
+
+    };
+
+    // Loading state
+
+    if (loading) {
+
+        return (
+
+            <main className="property-details-page">
+
+                <p className="property-loading">
+
+                    Loading property details...
+
+                </p>
+
+            </main>
+
+        );
+
+    }
+
+    // Error state
+
+    if (loadError || !property) {
+
+        return (
+
+            <main className="property-details-page">
+
+                <Link
+                    to="/"
+                    className="property-back"
+                >
+
+                    <ArrowLeft size={18} />
+
+                    Back to properties
+
+                </Link>
+
+                <div className="property-error">
+
+                    <AlertCircle size={25} />
+
+                    <h2>
+
+                        {loadError || 'Property not found'}
+
+                    </h2>
+
+                </div>
+
+            </main>
+
+        );
+
+    }
+
+    return (
+
+        <main className="property-details-page">
+
+            {/* Back button */}
+
+            <Link
+                to="/"
+                className="property-back"
+            >
+
+                <ArrowLeft size={18} />
+
+                Back to properties
+
+            </Link>
+
+            {/* Property title */}
+
+            <div className="property-details-header">
+
+                <h1>{property.title}</h1>
+
+                <p className="property-details-location">
+
+                    <MapPin size={18} />
+
+                    {property.location}
+
+                </p>
+
+            </div>
+
+            {/* Property image */}
+
+            <div className="property-details-image">
+
+                {property.images?.length > 0 ? (
+
+                    <img
+                        src={property.images[0]}
+                        alt={property.title}
+                    />
+
+                ) : (
+
+                    <div className="property-image-placeholder">
+
+                        No image available
+
+                    </div>
+
+                )}
+
+            </div>
+
+            {/* Main property layout */}
+
+            <div className="property-details-layout">
+
+                {/* Left section */}
+
+                <div className="property-details-info">
+
+                    {/* Property information */}
+
+                    <section className="property-info-section">
+
+                        <h2>
+
+                            Entire {property.category}
+
+                        </h2>
+
+                        <p>
+
+                            {property.maxGuests} guests
+
+                            {' · '}
+
+                            {property.bedrooms} bedrooms
+
+                            {' · '}
+
+                            {property.bathrooms} bathrooms
+
+                        </p>
+
+                    </section>
+
+                    {/* Host information */}
+
+                    <section className="property-info-section">
+
+                        <h2>
+
+                            Hosted by{' '}
+
+                            {property.host?.name || 'Host'}
+
+                        </h2>
+
+                    </section>
+
+                    {/* Description */}
+
+                    <section className="property-info-section">
+
+                        <h2>About this place</h2>
+
+                        <p>{property.description}</p>
+
+                    </section>
+
+                    {/* Amenities */}
+
+                    <section className="property-info-section">
+
+                        <h2>What this place offers</h2>
+
+                        <div className="amenities-grid">
+
+                            {property.amenities?.length > 0 ? (
+
+                                property.amenities.map(
+                                    (amenity, index) => (
+
+                                        <div
+                                            className="amenity-item"
+                                            key={index}
+                                        >
+
+                                            <Check size={18} />
+
+                                            <span>{amenity}</span>
+
+                                        </div>
+
+                                    )
+                                )
+
+                            ) : (
+
+                                <p>No amenities listed.</p>
+
+                            )}
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+                {/* Right section - Reservation */}
+
+                <aside className="booking-card">
+
+                    <div className="booking-price">
+
+                        <strong>
+
+                            ₹{formatPrice(price)}
+
+                        </strong>
+
+                        <span> / night</span>
+
+                    </div>
+
+                    <form onSubmit={handleBooking}>
+
+                        {/* Booking dates */}
+
+                        <div className="booking-dates">
+
+                            <div className="booking-field">
+
+                                <label htmlFor="check-in">
+
+                                    Check-in
+
+                                </label>
+
+                                <input
+                                    id="check-in"
+                                    type="date"
+                                    min={today}
+                                    value={checkIn}
+                                    onChange={handleCheckIn}
+                                    required
+                                />
+
+                            </div>
+
+                            <div className="booking-field">
+
+                                <label htmlFor="check-out">
+
+                                    Checkout
+
+                                </label>
+
+                                <input
+                                    id="check-out"
+                                    type="date"
+                                    min={checkIn || today}
+                                    value={checkOut}
+                                    onChange={event => {
+
+                                        setCheckOut(
+                                            event.target.value
+                                        );
+
+                                        setError('');
+                                        setSuccess('');
+
+                                    }}
+                                    required
+                                />
+
+                            </div>
+
+                        </div>
+
+                        {/* Guests */}
+
+                        <div className="booking-field">
+
+                            <label htmlFor="booking-guests">
+
+                                Guests
+
+                            </label>
+
+                            <input
+                                id="booking-guests"
+                                type="number"
+                                min="1"
+                                max={property.maxGuests}
+                                value={guests}
+                                onChange={event => {
+
+                                    setGuests(
+                                        event.target.value
+                                    );
+
+                                    setError('');
+                                    setSuccess('');
+
+                                }}
+                                required
+                            />
+
+                        </div>
+
+                        {/* Error message */}
+
+                        {error && (
+
+                            <div
+                                className="booking-error"
+                                role="alert"
+                            >
+
+                                {error}
+
+                            </div>
+
+                        )}
+
+                        {/* Success message */}
+
+                        {success && (
+
+                            <div
+                                className="booking-success"
+                                role="status"
+                            >
+
+                                <CheckCircle size={18} />
+
+                                <span>{success}</span>
+
+                            </div>
+
+                        )}
+
+                        {/* Reserve button */}
+
+                        <button
+                            type="submit"
+                            className="reserve-button"
+                            disabled={
+                                bookingLoading ||
+                                Boolean(success) ||
+                                !property.isAvailable
+                            }
+                        >
+
+                            {bookingLoading
+
+                                ? 'Processing...'
+
+                                : success
+
+                                    ? 'Booking Requested'
+
+                                    : !property.isAvailable
+
+                                        ? 'Unavailable'
+
+                                        : 'Reserve'}
+
+                        </button>
+
+                    </form>
+
+                    <p className="booking-note">
+
+                        You won't be charged yet
+
+                    </p>
+
+                    {/* View bookings after success */}
+
+                    {success && (
+
+                        <Link
+                            to="/my-bookings"
+                            className="view-bookings-link"
+                        >
+
+                            View My Bookings
+
+                        </Link>
+
+                    )}
+
+                    {/* Price calculation */}
+
+                    {nights > 0 && (
+
+                        <div className="booking-price-breakdown">
+
+                            <div className="price-row">
+
+                                <span>
+
+                                    ₹{formatPrice(price)}
+
+                                    {' × '}
+
+                                    {nights}
+
+                                    {' '}
+
+                                    {nights === 1
+                                        ? 'night'
+                                        : 'nights'}
+
+                                </span>
+
+                                <span>
+
+                                    ₹{formatPrice(price * nights)}
+
+                                </span>
+
+                            </div>
+
+                            <div className="price-row">
+
+                                <span>Service fee</span>
+
+                                <span>
+
+                                    ₹{formatPrice(serviceFee)}
+
+                                </span>
+
+                            </div>
+
+                            <div className="price-total">
+
+                                <strong>Total</strong>
+
+                                <strong>
+
+                                    ₹{formatPrice(totalPrice)}
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    )}
+
+                </aside>
+
+            </div>
+
+            {/* ==============================
+                REVIEWS AND RATINGS SECTION
+            ============================== */}
+
+            <PropertyReviews
+                key={property._id}
+                propertyId={property._id}
+            />
+
+        </main>
+
+    );
+
+}
+
+export default PropertyDetails;
