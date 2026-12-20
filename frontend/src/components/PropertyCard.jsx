@@ -1,20 +1,24 @@
+
 import { useState } from 'react';
 import { ImageOff, Users, BedDouble } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import WishlistButton from './WishlistButton';
+
 import '../styles/PropertyCard.css';
 
-function PropertyCard({ property }) {
+function PropertyCard({ property, onWishlistChange }) {
     const [imageError, setImageError] = useState(false);
 
     const image = property.images?.[0];
 
     return (
-        <Link
-            to={`/property/${property._id}`}
-            className="property-card-link"
-        >
-            <article className="property-card">
+        <article className="property-card">
+
+            <Link
+                to={`/property/${property._id}`}
+                className="property-card-link"
+            >
 
                 <div className="property-image">
 
@@ -69,8 +73,15 @@ function PropertyCard({ property }) {
 
                 </div>
 
-            </article>
-        </Link>
+            </Link>
+
+            {/* Wishlist Heart Button */}
+            <WishlistButton
+                propertyId={property._id}
+                onWishlistChange={onWishlistChange}
+            />
+
+        </article>
     );
 }
 

@@ -1,12 +1,25 @@
+
+.categories-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 0 5%;
+    background: #ffffff;
+    border-bottom: 1px solid #eeeeee;
+    box-sizing: border-box;
+    width: 100%;
+}
+
 .categories {
     display: flex;
     align-items: center;
     gap: 38px;
-    padding: 22px 5% 0;
+    padding: 22px 0 0;
     overflow-x: auto;
     scrollbar-width: none;
-    background: #ffffff;
-    border-bottom: 1px solid #eeeeee;
+    flex: 1;
+    min-width: 0;
 }
 
 .categories::-webkit-scrollbar {
@@ -19,6 +32,7 @@
     align-items: center;
     gap: 10px;
     min-width: 65px;
+    flex-shrink: 0;
     padding: 0 8px 16px;
     background: transparent;
     border: none;
@@ -27,6 +41,7 @@
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
+    cursor: pointer;
     transition: all 0.2s ease;
 }
 
@@ -40,9 +55,89 @@
     border-bottom-color: #222222;
 }
 
+.category-filter-wrapper {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.category-filter-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 15px 19px;
+    border: 1px solid #dddddd;
+    border-radius: 13px;
+    background: #ffffff;
+    color: #222222;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.category-filter-button:hover {
+    border-color: #222222;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.category-filter-button.filter-active {
+    border-color: #ff385c;
+    background: #fff0f3;
+    color: #ff385c;
+}
+
+.category-filter-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #ff385c;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+@media (max-width: 1000px) {
+    .categories {
+        gap: 24px;
+    }
+
+    .categories-container {
+        gap: 15px;
+    }
+}
+
 @media (max-width: 600px) {
+    .categories-container {
+        padding: 0 16px;
+        gap: 12px;
+    }
+
     .categories {
         gap: 18px;
         padding-top: 18px;
+    }
+
+    .category-filter-button {
+        padding: 12px;
+        gap: 6px;
+    }
+
+    .category-filter-button > span:not(.category-filter-count) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .category-item,
+    .category-filter-button {
+        transition: none;
     }
 }

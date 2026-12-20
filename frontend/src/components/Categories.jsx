@@ -1,3 +1,7 @@
+
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
 import {
     LayoutGrid,
     House,
@@ -6,8 +10,11 @@ import {
     Waves,
     Trees,
     Tent,
-    Castle
+    Castle,
+    SlidersHorizontal
 } from 'lucide-react';
+
+import FilterModal from './FilterModal';
 
 import '../styles/Categories.css';
 
@@ -23,27 +30,89 @@ const categories = [
 ];
 
 function Categories({ selectedCategory, onSelect }) {
-    return (
-        <div className="categories">
-            {categories.map((category) => {
-                const Icon = category.icon;
+    const [filterOpen, setFilterOpen] = useState(false);
 
-                return (
+    const [searchParams] = useSearchParams();
+
+    const activeFilterCount =
+        Number(searchParams.has('minPrice') ||
+            searchParams.has('maxPrice')) +
+        Number(selectedCategory !== 'All');
+
+    return (
+        <>
+            <div className="categories-container">
+
+                {/* Category List */}
+                <div className="categories">
+
+                    {categories.map((category) => {
+                        const Icon = category.icon;
+
+                        return (
+                            <button
+                                key={category.name}
+                                type="button"
+                                aria-pressed={
+                                    selectedCategory === category.name
+                                }
+                                className={`category-item ${
+                                    selectedCategory === category.name
+                                        ? 'active'
+                                        : ''
+                                }`}
+                                onClick={() => onSelect(category.name)}
+                            >
+                                <Icon
+                                    size={27}
+                                    strokeWidth={1.7}
+                                />
+
+                                <span>{category.name}</span>
+
+                            </button>
+                        );
+                    })}
+
+                </div>
+
+                {/* Filters Button */}
+                <div className="category-filter-wrapper">
+
                     <button
-                        key={category.name}
-                        className={`category-item ${
-                            selectedCategory === category.name
-                                ? 'active'
+                        type="button"
+                        className={`category-filter-button ${
+                            activeFilterCount > 0
+                                ? 'filter-active'
                                 : ''
                         }`}
-                        onClick={() => onSelect(category.name)}
+                        onClick={() => setFilterOpen(true)}
+                        aria-label="Open property filters"
+                        aria-haspopup="dialog"
                     >
-                        <Icon size={27} strokeWidth={1.7} />
-                        <span>{category.name}</span>
+                        <SlidersHorizontal size={19} />
+
+                        <span>Filters</span>
+
+                        {activeFilterCount > 0 && (
+                            <span className="category-filter-count">
+                                {activeFilterCount}
+                            </span>
+                        )}
+
                     </button>
-                );
-            })}
-        </div>
+
+                </div>
+
+            </div>
+
+            {/* Filter Modal */}
+            {filterOpen && (
+                <FilterModal
+                    onClose={() => setFilterOpen(false)}
+                />
+            )}
+        </>
     );
 }
 

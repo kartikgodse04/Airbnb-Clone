@@ -1,0 +1,248 @@
+
+.searchbar-wrapper {
+    position: relative;
+}
+
+.searchbar-trigger {
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: box-shadow 0.2s ease;
+}
+
+.searchbar-trigger:hover {
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+.searchbar-destination {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.searchbar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+    z-index: 2100;
+}
+
+.searchbar-panel {
+    position: fixed;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1000px, calc(100% - 32px));
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    border-radius: 26px;
+    padding: 30px;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.18);
+    z-index: 2200;
+    animation: searchbarOpen 0.25s ease;
+}
+
+.searchbar-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.searchbar-heading h2 {
+    margin: 0 0 7px;
+    font-size: 25px;
+    color: #222222;
+    font-weight: 700;
+}
+
+.searchbar-heading p {
+    margin: 0;
+    font-size: 14px;
+    color: #717171;
+}
+
+.searchbar-close {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f5;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #222222;
+    flex-shrink: 0;
+}
+
+.searchbar-close:hover {
+    background: #eaeaea;
+}
+
+.searchbar-fields {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 0.8fr;
+    gap: 12px;
+}
+
+.searchbar-field {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #dddddd;
+    border-radius: 16px;
+    transition: border-color 0.2s ease;
+}
+
+.searchbar-field:focus-within {
+    border-color: #ff385c;
+    box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.08);
+}
+
+.searchbar-field label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #222222;
+    margin-bottom: 12px;
+}
+
+.searchbar-field label svg {
+    color: #ff385c;
+}
+
+.searchbar-field input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #222222;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+    padding: 5px 0;
+}
+
+.searchbar-field input::placeholder {
+    color: #717171;
+}
+
+.searchbar-field input[type="date"] {
+    color-scheme: light;
+}
+
+.searchbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.searchbar-clear {
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    color: #222222;
+}
+
+.searchbar-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 24px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ff385c, #e31c5f);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.searchbar-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 56, 92, 0.25);
+}
+
+.searchbar-error {
+    margin-top: 15px;
+    padding: 12px 16px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+@keyframes searchbarOpen {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@media (max-width: 1000px) {
+    .searchbar-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .searchbar-wrapper .searchbar-trigger {
+        display: flex;
+        padding: 8px;
+    }
+
+    .searchbar-trigger > span:not(.search-icon) {
+        display: none;
+    }
+
+    .searchbar-panel {
+        top: 85px;
+        padding: 22px;
+        border-radius: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .searchbar-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .searchbar-heading h2 {
+        font-size: 21px;
+    }
+
+    .searchbar-submit {
+        padding: 13px 16px;
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .searchbar-panel {
+        animation: none;
+    }
+
+    .searchbar-submit {
+        transition: none;
+    }
+}

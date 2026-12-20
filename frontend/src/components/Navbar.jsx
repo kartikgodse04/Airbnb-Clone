@@ -1,9 +1,9 @@
+
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import {
     House,
-    Search,
     Globe,
     Menu,
     CircleUserRound,
@@ -11,10 +11,12 @@ import {
     LogIn,
     UserPlus,
     LayoutDashboard,
-    CalendarDays
+    CalendarDays,
+    Heart
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
+import SearchBar from './SearchBar';
 
 import '../styles/Navbar.css';
 
@@ -24,6 +26,7 @@ function Navbar() {
 
     const [menuOpen, setMenuOpen] = useState(false);
 
+    // Logout user
     const handleLogout = () => {
         logout();
         setMenuOpen(false);
@@ -33,50 +36,40 @@ function Navbar() {
     return (
         <header className="navbar">
 
+            {/* Airbnb Logo */}
             <Link to="/" className="navbar-logo">
                 <House size={32} strokeWidth={2.5} />
                 <span>airbnb</span>
             </Link>
 
-            <Link to="/" className="navbar-search">
+            {/* Advanced Search Bar */}
+            <SearchBar />
 
-                <span>Anywhere</span>
-
-                <span className="search-divider"></span>
-
-                <span>Any week</span>
-
-                <span className="search-divider"></span>
-
-                <span className="guest-text">
-                    Add guests
-                </span>
-
-                <span className="search-icon">
-                    <Search size={17} />
-                </span>
-
-            </Link>
-
+            {/* Navbar Right Section */}
             <div className="navbar-right">
 
+                {/* Host Dashboard Link */}
                 {user?.role === 'host' && (
                     <Link to="/host" className="host-link">
                         Host Dashboard
                     </Link>
                 )}
 
+                {/* Become a Host */}
                 {!user && !loading && (
                     <Link to="/register" className="host-link">
                         Become a host
                     </Link>
                 )}
 
+                {/* Globe Icon */}
                 <Globe size={21} />
 
+                {/* Profile Menu */}
                 <div className="profile-wrapper">
 
                     <button
+                        type="button"
                         className="profile-menu"
                         onClick={() => setMenuOpen(!menuOpen)}
                         aria-label="Account menu"
@@ -94,11 +87,13 @@ function Navbar() {
 
                     </button>
 
+                    {/* Profile Dropdown */}
                     {menuOpen && !loading && (
                         <div className="profile-dropdown">
 
                             {user ? (
                                 <>
+                                    {/* User Information */}
                                     <div className="profile-user-info">
 
                                         <strong>{user.name}</strong>
@@ -111,6 +106,16 @@ function Navbar() {
 
                                     </div>
 
+                                    {/* My Wishlist */}
+                                    <Link
+                                        to="/wishlist"
+                                        onClick={() => setMenuOpen(false)}
+                                    >
+                                        <Heart size={18} />
+                                        My Wishlist
+                                    </Link>
+
+                                    {/* Guest Bookings */}
                                     {user.role === 'guest' && (
                                         <Link
                                             to="/my-bookings"
@@ -121,6 +126,7 @@ function Navbar() {
                                         </Link>
                                     )}
 
+                                    {/* Host Dashboard */}
                                     {user.role === 'host' && (
                                         <Link
                                             to="/host"
@@ -131,7 +137,9 @@ function Navbar() {
                                         </Link>
                                     )}
 
+                                    {/* Logout */}
                                     <button
+                                        type="button"
                                         className="logout-option"
                                         onClick={handleLogout}
                                     >
@@ -142,6 +150,7 @@ function Navbar() {
                                 </>
                             ) : (
                                 <>
+                                    {/* Login */}
                                     <Link
                                         to="/login"
                                         onClick={() => setMenuOpen(false)}
@@ -150,6 +159,7 @@ function Navbar() {
                                         Login
                                     </Link>
 
+                                    {/* Registration */}
                                     <Link
                                         to="/register"
                                         onClick={() => setMenuOpen(false)}

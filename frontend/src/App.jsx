@@ -1,3 +1,4 @@
+
 import {
     BrowserRouter,
     Routes,
@@ -17,6 +18,7 @@ import HostDashboard from './pages/HostDashboard';
 import AddProperty from './pages/AddProperty';
 import EditProperty from './pages/EditProperty';
 import HostBookings from './pages/HostBookings';
+import Wishlist from './pages/Wishlist';
 
 // Authentication
 import { AuthProvider } from './context/AuthContext';
@@ -37,63 +39,60 @@ function App() {
                 <Routes>
 
                     {/* Home Page */}
-
                     <Route
                         path="/"
                         element={<Home />}
                     />
 
                     {/* Property Details */}
-
                     <Route
                         path="/property/:id"
                         element={<PropertyDetails />}
                     />
 
                     {/* Login Page */}
-
                     <Route
                         path="/login"
                         element={<Login />}
                     />
 
                     {/* Registration Page */}
-
                     <Route
                         path="/register"
                         element={<Register />}
                     />
 
                     {/* Guest Bookings */}
-
                     <Route
                         path="/my-bookings"
                         element={<MyBookings />}
                     />
 
-                    {/* Host Dashboard */}
+                    {/* My Wishlist */}
+                    <Route
+                        path="/wishlist"
+                        element={<Wishlist />}
+                    />
 
+                    {/* Host Dashboard */}
                     <Route
                         path="/host"
                         element={<HostDashboard />}
                     />
 
                     {/* Add Property */}
-
                     <Route
                         path="/host/add-property"
                         element={<AddProperty />}
                     />
 
                     {/* Edit Property */}
-
                     <Route
                         path="/host/edit-property/:id"
                         element={<EditProperty />}
                     />
 
                     {/* Host Booking Management */}
-
                     <Route
                         path="/host/bookings"
                         element={<HostBookings />}

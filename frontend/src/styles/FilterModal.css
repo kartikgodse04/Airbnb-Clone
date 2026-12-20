@@ -1,0 +1,323 @@
+
+.filter-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    z-index: 3000;
+    backdrop-filter: blur(3px);
+}
+
+.filter-modal {
+    width: 100%;
+    max-width: 720px;
+    max-height: 90dvh;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.22);
+    animation: filterModalOpen 0.25s ease;
+}
+
+.filter-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    border-bottom: 1px solid #eeeeee;
+    color: #222222;
+}
+
+.filter-modal-header h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.filter-close-button {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #f5f5f5;
+    color: #222222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.filter-close-button:hover {
+    background: #e8e8e8;
+}
+
+.filter-modal-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+}
+
+.filter-modal-content {
+    padding: 0 28px;
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1;
+}
+
+.filter-section {
+    padding: 28px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.filter-section:last-of-type {
+    border-bottom: none;
+}
+
+.filter-section h3 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    font-weight: 700;
+    color: #222222;
+}
+
+.filter-section p {
+    margin: 0 0 24px;
+    color: #717171;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.filter-price-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 15px;
+}
+
+.filter-price-field {
+    border: 1px solid #dddddd;
+    border-radius: 14px;
+    padding: 15px 18px;
+    transition: border-color 0.2s ease;
+}
+
+.filter-price-field:focus-within {
+    border-color: #ff385c;
+    box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.08);
+}
+
+.filter-price-field label {
+    display: block;
+    font-size: 13px;
+    color: #717171;
+    margin-bottom: 10px;
+}
+
+.filter-price-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-price-input span {
+    font-size: 17px;
+    font-weight: 600;
+    color: #222222;
+}
+
+.filter-price-input input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 16px;
+    background: transparent;
+    color: #222222;
+}
+
+.filter-price-divider {
+    color: #717171;
+}
+
+.filter-quick-prices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.filter-quick-prices button {
+    padding: 10px 16px;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #444444;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-quick-prices button:hover {
+    border-color: #ff385c;
+    background: #fff0f3;
+    color: #ff385c;
+}
+
+.filter-type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.filter-type-card {
+    min-height: 100px;
+    padding: 18px 10px;
+    border: 1px solid #dddddd;
+    border-radius: 15px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #555555;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-type-card:hover {
+    border-color: #222222;
+    transform: translateY(-2px);
+}
+
+.filter-type-card.selected {
+    border-color: #ff385c;
+    box-shadow: inset 0 0 0 1px #ff385c;
+    background: #fff0f3;
+    color: #ff385c;
+}
+
+.filter-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px 28px;
+    background: #ffffff;
+    border-top: 1px solid #eeeeee;
+}
+
+.filter-clear-button {
+    background: transparent;
+    border: none;
+    text-decoration: underline;
+    color: #222222;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.filter-apply-button {
+    padding: 15px 25px;
+    background: linear-gradient(135deg, #ff385c, #e31c5f);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-apply-button:hover {
+    box-shadow: 0 6px 20px rgba(255, 56, 92, 0.25);
+    transform: translateY(-1px);
+}
+
+.filter-error {
+    padding: 14px;
+    margin: 0 0 20px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+@keyframes filterModalOpen {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 600px) {
+    .filter-modal-overlay {
+        padding: 12px;
+    }
+
+    .filter-modal {
+        border-radius: 20px;
+    }
+
+    .filter-modal-header,
+    .filter-modal-footer {
+        padding: 16px 20px;
+    }
+
+    .filter-modal-content {
+        padding: 0 20px;
+    }
+
+    .filter-type-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-price-grid {
+        gap: 8px;
+    }
+
+    .filter-price-field {
+        padding: 12px;
+    }
+
+    .filter-price-input input {
+        font-size: 14px;
+    }
+
+    .filter-section h3 {
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filter-modal {
+        animation: none;
+    }
+
+    .filter-type-card,
+    .filter-apply-button {
+        transition: none;
+    }
+}

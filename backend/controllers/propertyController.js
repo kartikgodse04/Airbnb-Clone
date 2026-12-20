@@ -60,13 +60,16 @@ const getProperties = async (req, res) => {
             category,
             minPrice,
             maxPrice,
-            guests
+            guests,
+            checkIn,
+            checkOut
         } = req.query;
 
         const filter = {
             isAvailable: true
         };
 
+        // Location filter
         if (location) {
             if (typeof location !== 'string') {
                 return res.status(400).json({
@@ -74,7 +77,7 @@ const getProperties = async (req, res) => {
                 });
             }
 
-            const safeLocation = location.replace(
+            const safeLocation = location.trim().replace(
                 /[.*+?^${}()|[\]\\]/g, '\\$&'
             );
 
@@ -84,6 +87,7 @@ const getProperties = async (req, res) => {
             };
         }
 
+        // Category filter
         if (category) {
             if (typeof category !== 'string') {
                 return res.status(400).json({
@@ -91,9 +95,12 @@ const getProperties = async (req, res) => {
                 });
             }
 
-            filter.category = category;
+            if (category.toLowerCase() !== 'all') {
+                filter.category = category;
+            }
         }
 
+        // Validate numeric filters
         for (const value of [minPrice, maxPrice, guests]) {
             if (
                 value !== undefined &&
@@ -110,9 +117,10 @@ const getProperties = async (req, res) => {
             }
         }
 
+        // Validate price range
         if (
-            minPrice &&
-            maxPrice &&
+            minPrice !== undefined &&
+            maxPrice !== undefined &&
             Number(minPrice) > Number(maxPrice)
         ) {
             return res.status(400).json({
@@ -120,19 +128,24 @@ const getProperties = async (req, res) => {
             });
         }
 
-        if (minPrice || maxPrice) {
+        // Price filter
+        if (
+            minPrice !== undefined ||
+            maxPrice !== undefined
+        ) {
             filter.price = {};
 
-            if (minPrice) {
+            if (minPrice !== undefined) {
                 filter.price.$gte = Number(minPrice);
             }
 
-            if (maxPrice) {
+            if (maxPrice !== undefined) {
                 filter.price.$lte = Number(maxPrice);
             }
         }
 
-        if (guests) {
+        // Guest capacity filter
+        if (guests !== undefined) {
             if (
                 !Number.isInteger(Number(guests)) ||
                 Number(guests) < 1
@@ -147,12 +160,85 @@ const getProperties = async (req, res) => {
             };
         }
 
+        // Date availability filter
+        if (
+            checkIn !== undefined ||
+            checkOut !== undefined
+        ) {
+            const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+            if (
+                typeof checkIn !== 'string' ||
+                typeof checkOut !== 'string' ||
+                !datePattern.test(checkIn) ||
+                !datePattern.test(checkOut)
+            ) {
+                return res.status(400).json({
+                    message: 'Valid check-in and check-out dates are required'
+                });
+            }
+
+            const startDate = new Date(checkIn);
+            const endDate = new Date(checkOut);
+
+            if (
+                Number.isNaN(startDate.getTime()) ||
+                Number.isNaN(endDate.getTime()) ||
+                startDate.toISOString().slice(0, 10) !== checkIn ||
+                endDate.toISOString().slice(0, 10) !== checkOut
+            ) {
+                return res.status(400).json({
+                    message: 'Invalid dates'
+                });
+            }
+
+            const today = new Date();
+            today.setUTCHours(0, 0, 0, 0);
+
+            if (startDate < today) {
+                return res.status(400).json({
+                    message: 'Check-in cannot be in the past'
+                });
+            }
+
+            if (endDate <= startDate) {
+                return res.status(400).json({
+                    message: 'Check-out must be after check-in'
+                });
+            }
+
+            // Find properties already booked
+            const bookedPropertyIds = await Booking.distinct(
+                'property',
+                {
+                    status: {
+                        $in: ['pending', 'confirmed']
+                    },
+                    checkIn: {
+                        $lt: endDate
+                    },
+                    checkOut: {
+                        $gt: startDate
+                    }
+                }
+            );
+
+            // Exclude booked properties
+            filter._id = {
+                $nin: bookedPropertyIds
+            };
+        }
+
+        // Fetch matching properties
         const properties = await Property.find(filter)
-            .populate('host', 'name');
+            .populate('host', 'name')
+            .sort({ createdAt: -1 });
 
         res.status(200).json(properties);
 
     } catch (error) {
+        console.error('Property search error:', error.message);
+
         res.status(500).json({
             message: 'Failed to fetch properties'
         });
