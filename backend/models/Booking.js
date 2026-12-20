@@ -51,4 +51,15 @@ const bookingSchema = new mongoose.Schema({
     timestamps: true
 });
 
-module.exports = mongoose.model('Booking', bookingSchema);
+// Index for availability and booking queries
+bookingSchema.index({
+    property: 1,
+    status: 1,
+    checkIn: 1,
+    checkOut: 1
+});
+
+module.exports = mongoose.model(
+    'Booking',
+    bookingSchema
+);

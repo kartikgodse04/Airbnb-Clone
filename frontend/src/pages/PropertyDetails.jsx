@@ -14,6 +14,7 @@ import api from '../services/api';
 
 import PropertyGallery from '../components/PropertyGallery';
 import PropertyReviews from '../components/PropertyReviews';
+import AvailabilityCalendar from '../components/AvailabilityCalendar';
 
 import '../styles/PropertyDetails.css';
 
@@ -35,6 +36,8 @@ function PropertyDetails() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
+    const [calendarRefresh, setCalendarRefresh] = useState(0);
+
     // Fetch property details
 
     useEffect(() => {
@@ -54,6 +57,7 @@ function PropertyDetails() {
                 setCheckIn('');
                 setCheckOut('');
                 setGuests(1);
+                setCalendarRefresh(0);
 
                 const response = await api.get(
                     `/properties/${id}`
@@ -114,6 +118,22 @@ function PropertyDetails() {
 
     const today = getLocalDate();
 
+    // Calculate minimum checkout date
+
+    const getMinimumCheckout = () => {
+
+        if (!checkIn) {
+            return today;
+        }
+
+        const date = new Date(`${checkIn}T00:00:00Z`);
+
+        date.setUTCDate(date.getUTCDate() + 1);
+
+        return date.toISOString().split('T')[0];
+
+    };
+
     // Calculate total nights
 
     const calculateNights = () => {
@@ -165,6 +185,16 @@ function PropertyDetails() {
         if (checkOut && checkOut <= selectedDate) {
             setCheckOut('');
         }
+
+    };
+
+    // Handle checkout date
+
+    const handleCheckOut = (event) => {
+
+        setCheckOut(event.target.value);
+        setError('');
+        setSuccess('');
 
     };
 
@@ -268,6 +298,54 @@ function PropertyDetails() {
 
         try {
 
+            // Check latest property availability
+
+            const availabilityResponse = await api.get(
+                `/bookings/availability/${property._id}`
+            );
+
+            const availability = availabilityResponse.data;
+
+            if (!availability.isAvailable) {
+
+                setError(
+                    'This property is currently unavailable'
+                );
+
+                setCalendarRefresh(previous => previous + 1);
+
+                return;
+
+            }
+
+            const blockedRanges =
+                availability.blockedRanges || [];
+
+            // Check overlapping booking dates
+
+            const hasOverlap = blockedRanges.some(range => {
+
+                return (
+                    checkIn < range.checkOut &&
+                    checkOut > range.checkIn
+                );
+
+            });
+
+            if (hasOverlap) {
+
+                setError(
+                    'Selected dates are already booked. Please choose available dates.'
+                );
+
+                setCalendarRefresh(previous => previous + 1);
+
+                return;
+
+            }
+
+            // Submit booking
+
             const response = await api.post(
                 '/bookings',
                 {
@@ -283,12 +361,22 @@ function PropertyDetails() {
                 'Booking created successfully'
             );
 
+            // Refresh availability calendar
+
+            setCalendarRefresh(previous => previous + 1);
+
         } catch (err) {
 
             setError(
                 err.response?.data?.message ||
                 'Failed to create booking'
             );
+
+            if (err.response?.status === 409) {
+
+                setCalendarRefresh(previous => previous + 1);
+
+            }
 
         } finally {
 
@@ -328,9 +416,11 @@ function PropertyDetails() {
                     to="/"
                     className="property-back"
                 >
+
                     <ArrowLeft size={18} />
 
                     Back to properties
+
                 </Link>
 
                 <div className="property-error">
@@ -495,6 +585,17 @@ function PropertyDetails() {
 
                     </section>
 
+                    {/* Availability Calendar */}
+
+                    <section className="property-info-section">
+
+                        <AvailabilityCalendar
+                            key={`${property._id}-${calendarRefresh}`}
+                            propertyId={property._id}
+                        />
+
+                    </section>
+
                 </div>
 
                 {/* Booking Card */}
@@ -552,18 +653,9 @@ function PropertyDetails() {
                                 <input
                                     id="check-out"
                                     type="date"
-                                    min={checkIn || today}
+                                    min={getMinimumCheckout()}
                                     value={checkOut}
-                                    onChange={event => {
-
-                                        setCheckOut(
-                                            event.target.value
-                                        );
-
-                                        setError('');
-                                        setSuccess('');
-
-                                    }}
+                                    onChange={handleCheckOut}
                                     disabled={bookingLoading}
                                     required
                                 />

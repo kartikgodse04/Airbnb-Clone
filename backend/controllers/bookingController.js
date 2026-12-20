@@ -1,5 +1,23 @@
+const mongoose = require('mongoose');
 const Booking = require('../models/Booking');
 const Property = require('../models/Property');
+
+// Validate date format
+const isValidDate = (value) => {
+    if (
+        typeof value !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) {
+        return false;
+    }
+
+    const date = new Date(value);
+
+    return (
+        !isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value
+    );
+};
 
 // Create booking
 const createBooking = async (req, res) => {
@@ -17,14 +35,21 @@ const createBooking = async (req, res) => {
             guests
         } = req.body;
 
-        if (!property || !checkIn || !checkOut ||
-            !Number.isInteger(guests) || guests < 1) {
+        if (
+            !property ||
+            !mongoose.isValidObjectId(property) ||
+            !isValidDate(checkIn) ||
+            !isValidDate(checkOut) ||
+            !Number.isInteger(guests) ||
+            guests < 1
+        ) {
             return res.status(400).json({
                 message: 'Please enter valid booking details'
             });
         }
 
-        const selectedProperty = await Property.findById(property);
+        const selectedProperty =
+            await Property.findById(property);
 
         if (!selectedProperty) {
             return res.status(404).json({
@@ -45,8 +70,6 @@ const createBooking = async (req, res) => {
         today.setUTCHours(0, 0, 0, 0);
 
         if (
-            isNaN(startDate.getTime()) ||
-            isNaN(endDate.getTime()) ||
             startDate < today ||
             endDate <= startDate
         ) {
@@ -61,14 +84,18 @@ const createBooking = async (req, res) => {
             });
         }
 
-        // Check existing bookings
+        // Prevent overlapping bookings
         const existingBooking = await Booking.findOne({
             property,
             status: {
                 $in: ['pending', 'confirmed']
             },
-            checkIn: { $lt: endDate },
-            checkOut: { $gt: startDate }
+            checkIn: {
+                $lt: endDate
+            },
+            checkOut: {
+                $gt: startDate
+            }
         });
 
         if (existingBooking) {
@@ -77,12 +104,14 @@ const createBooking = async (req, res) => {
             });
         }
 
-        // Calculate total price
+        // Calculate total nights
         const nights = Math.ceil(
-            (endDate - startDate) / (1000 * 60 * 60 * 24)
+            (endDate - startDate) /
+            (1000 * 60 * 60 * 24)
         );
 
-        const totalPrice = nights * selectedProperty.price;
+        const totalPrice =
+            nights * selectedProperty.price;
 
         const booking = await Booking.create({
             property,
@@ -102,8 +131,10 @@ const createBooking = async (req, res) => {
         console.error(error.message);
 
         res.status(
-            ['ValidationError', 'CastError'].includes(error.name)
-                ? 400 : 500
+            ['ValidationError', 'CastError']
+                .includes(error.name)
+                ? 400
+                : 500
         ).json({
             message: 'Failed to create booking'
         });
@@ -115,7 +146,9 @@ const getMyBookings = async (req, res) => {
     try {
         const bookings = await Booking.find({
             guest: req.user.id
-        }).populate('property');
+        })
+            .populate('property')
+            .sort({ createdAt: -1 });
 
         res.status(200).json(bookings);
 
@@ -129,7 +162,9 @@ const getMyBookings = async (req, res) => {
 // Cancel booking
 const cancelBooking = async (req, res) => {
     try {
-        const booking = await Booking.findById(req.params.id);
+        const booking = await Booking.findById(
+            req.params.id
+        );
 
         if (!booking) {
             return res.status(404).json({
@@ -137,7 +172,9 @@ const cancelBooking = async (req, res) => {
             });
         }
 
-        if (booking.guest.toString() !== req.user.id) {
+        if (
+            booking.guest.toString() !== req.user.id
+        ) {
             return res.status(403).json({
                 message: 'Access denied'
             });
@@ -146,6 +183,12 @@ const cancelBooking = async (req, res) => {
         if (booking.status === 'cancelled') {
             return res.status(400).json({
                 message: 'Booking already cancelled'
+            });
+        }
+
+        if (booking.status === 'completed') {
+            return res.status(400).json({
+                message: 'Completed bookings cannot be cancelled'
             });
         }
 
@@ -159,8 +202,82 @@ const cancelBooking = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(error.name === 'CastError' ? 400 : 500).json({
+        res.status(
+            error.name === 'CastError' ? 400 : 500
+        ).json({
             message: 'Failed to cancel booking'
+        });
+    }
+};
+
+// Get property availability
+const getPropertyAvailability = async (req, res) => {
+    try {
+        const { propertyId } = req.params;
+
+        if (!mongoose.isValidObjectId(propertyId)) {
+            return res.status(400).json({
+                message: 'Invalid property ID'
+            });
+        }
+
+        const property = await Property.findById(
+            propertyId
+        ).select('isAvailable');
+
+        if (!property) {
+            return res.status(404).json({
+                message: 'Property not found'
+            });
+        }
+
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+
+        // Fetch active booking date ranges
+        const bookings = await Booking.find({
+            property: propertyId,
+
+            status: {
+                $in: ['pending', 'confirmed']
+            },
+
+            checkOut: {
+                $gt: today
+            }
+
+        })
+            .select('checkIn checkOut -_id')
+            .sort({ checkIn: 1 })
+            .lean();
+
+        const blockedRanges = bookings.map(
+            booking => ({
+                checkIn: booking.checkIn
+                    .toISOString()
+                    .slice(0, 10),
+
+                checkOut: booking.checkOut
+                    .toISOString()
+                    .slice(0, 10)
+            })
+        );
+
+        res.status(200).json({
+            propertyId,
+            isAvailable: property.isAvailable,
+            totalBlockedRanges: blockedRanges.length,
+            blockedRanges
+        });
+
+    } catch (error) {
+        console.error(
+            'Availability error:',
+            error.message
+        );
+
+        res.status(500).json({
+            message: 'Failed to fetch property availability'
         });
     }
 };
@@ -168,5 +285,6 @@ const cancelBooking = async (req, res) => {
 module.exports = {
     createBooking,
     getMyBookings,
-    cancelBooking
+    cancelBooking,
+    getPropertyAvailability
 };
