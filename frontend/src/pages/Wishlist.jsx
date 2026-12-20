@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 
@@ -26,7 +25,6 @@ function Wishlist() {
 
     const userId = user?.id || user?._id;
 
-    // Fetch saved properties
     useEffect(() => {
         let active = true;
 
@@ -77,7 +75,6 @@ function Wishlist() {
 
     }, [userId, authLoading, retryCount]);
 
-    // Remove property from displayed wishlist
     const handleWishlistChange = (propertyId, isSaved) => {
         if (!isSaved) {
             setProperties(previous =>
@@ -110,7 +107,6 @@ function Wishlist() {
                 Back to properties
             </Link>
 
-            {/* Wishlist Header */}
             <header className="wishlist-header">
 
                 <div className="wishlist-header-content">
@@ -120,6 +116,7 @@ function Wishlist() {
                     </div>
 
                     <div>
+
                         <span className="wishlist-label">
                             YOUR PERSONAL COLLECTION
                         </span>
@@ -130,16 +127,19 @@ function Wishlist() {
                             Save the places you love and plan
                             your next perfect getaway.
                         </p>
+
                     </div>
 
                 </div>
 
                 {!loading && !error && (
+
                     <div className="wishlist-count">
 
                         <Heart size={22} />
 
                         <div>
+
                             <strong>{properties.length}</strong>
 
                             <span>
@@ -147,9 +147,11 @@ function Wishlist() {
                                     ? 'property'
                                     : 'properties'}
                             </span>
+
                         </div>
 
                     </div>
+
                 )}
 
             </header>
@@ -216,11 +218,13 @@ function Wishlist() {
                 <div className="wishlist-property-grid">
 
                     {properties.map(property => (
+
                         <PropertyCard
                             key={property._id}
                             property={property}
                             onWishlistChange={handleWishlistChange}
                         />
+
                     ))}
 
                 </div>

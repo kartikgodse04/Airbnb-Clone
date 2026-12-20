@@ -23,11 +23,11 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { getImageUrl } from '../utils/imageUrl';
 
 import '../styles/HostDashboard.css';
 
 function HostDashboard() {
-
     const { user, loading: authLoading } = useAuth();
 
     const [stats, setStats] = useState(null);
@@ -41,15 +41,12 @@ function HostDashboard() {
     const [success, setSuccess] = useState('');
 
     useEffect(() => {
-
         if (authLoading || user?.role !== 'host') {
             return;
         }
 
         const loadDashboard = async () => {
-
             try {
-
                 setLoading(true);
                 setError('');
 
@@ -63,16 +60,13 @@ function HostDashboard() {
                 setProperties(propertyResponse.data);
 
             } catch (error) {
-
                 setError(
                     error.response?.data?.message ||
                     'Unable to load host dashboard'
                 );
 
             } finally {
-
                 setLoading(false);
-
             }
         };
 
@@ -80,30 +74,19 @@ function HostDashboard() {
 
     }, [user, authLoading]);
 
-    // Open delete confirmation
-
     const openDeleteModal = (property) => {
-
         setActionError('');
         setSuccess('');
         setDeleteTarget(property);
-
     };
 
-    // Close delete confirmation
-
     const closeDeleteModal = () => {
-
         if (!deleting) {
             setDeleteTarget(null);
         }
-
     };
 
-    // Delete property
-
     const handleDelete = async () => {
-
         if (!deleteTarget || deleting) {
             return;
         }
@@ -113,7 +96,6 @@ function HostDashboard() {
         setSuccess('');
 
         try {
-
             await api.delete(
                 `/properties/${deleteTarget._id}`
             );
@@ -134,11 +116,9 @@ function HostDashboard() {
             }));
 
             setSuccess('Property deleted successfully');
-
             setDeleteTarget(null);
 
         } catch (error) {
-
             setActionError(
                 error.response?.data?.message ||
                 'Failed to delete property'
@@ -147,13 +127,9 @@ function HostDashboard() {
             setDeleteTarget(null);
 
         } finally {
-
             setDeleting(false);
-
         }
     };
-
-    // Authentication checks
 
     if (authLoading) {
         return (
@@ -186,8 +162,6 @@ function HostDashboard() {
             </p>
         );
     }
-
-    // Dashboard statistics
 
     const cards = [
         {
@@ -249,14 +223,11 @@ function HostDashboard() {
     ];
 
     return (
-
         <main className="host-dashboard">
 
             <Link to="/" className="host-back">
                 ← Back to properties
             </Link>
-
-            {/* Dashboard header */}
 
             <div className="host-header">
 
@@ -275,31 +246,22 @@ function HostDashboard() {
 
                 </div>
 
-                {/* Manage Bookings Button */}
-
                 <Link
                     to="/host/bookings"
                     className="host-manage-bookings"
                 >
-
                     <CalendarDays size={20} />
-
                     Manage Bookings
-
                 </Link>
 
             </div>
 
-            {/* Statistics cards */}
-
             <div className="host-stats-grid">
 
                 {cards.map(card => {
-
                     const Icon = card.icon;
 
                     return (
-
                         <div
                             className="host-stat-card"
                             key={card.title}
@@ -308,9 +270,7 @@ function HostDashboard() {
                             <div
                                 className={`host-stat-icon ${card.color}`}
                             >
-
                                 <Icon size={24} />
-
                             </div>
 
                             <p>{card.title}</p>
@@ -318,43 +278,32 @@ function HostDashboard() {
                             <h2>{card.value}</h2>
 
                         </div>
-
                     );
-
                 })}
 
             </div>
-
-            {/* My Properties */}
 
             <section className="host-properties">
 
                 <div className="host-section-header">
 
                     <div>
-
                         <h2>My Properties</h2>
 
                         <p>
                             Manage your property listings.
                         </p>
-
                     </div>
 
                     <Link
                         to="/host/add-property"
                         className="host-add-button"
                     >
-
                         <Plus size={20} />
-
                         Add Property
-
                     </Link>
 
                 </div>
-
-                {/* Success message */}
 
                 {success && (
 
@@ -371,16 +320,12 @@ function HostDashboard() {
                             onClick={() => setSuccess('')}
                             aria-label="Close message"
                         >
-
                             <X size={18} />
-
                         </button>
 
                     </div>
 
                 )}
-
-                {/* Error message */}
 
                 {actionError && (
 
@@ -397,16 +342,12 @@ function HostDashboard() {
                             onClick={() => setActionError('')}
                             aria-label="Close error"
                         >
-
                             <X size={18} />
-
                         </button>
 
                     </div>
 
                 )}
-
-                {/* Property listings */}
 
                 {properties.length === 0 ? (
 
@@ -435,7 +376,7 @@ function HostDashboard() {
                             >
 
                                 <img
-                                    src={property.images?.[0]}
+                                    src={getImageUrl(property.images?.[0])}
                                     alt={property.title}
                                     className="host-property-image"
                                 />
@@ -467,32 +408,24 @@ function HostDashboard() {
                                     <div className="host-property-features">
 
                                         <span>
-
                                             <Users size={16} />
-
                                             {property.maxGuests} guests
-
                                         </span>
 
                                         <span>
-
                                             <BedDouble size={16} />
-
                                             {property.bedrooms} bedrooms
-
                                         </span>
 
                                     </div>
 
                                     <div className="host-property-price">
 
-                                        ₹{property.price.toLocaleString('en-IN')}
+                                        ₹{Number(property.price).toLocaleString('en-IN')}
 
                                         <span> / night</span>
 
                                     </div>
-
-                                    {/* Property action buttons */}
 
                                     <div className="host-property-actions">
 
@@ -500,22 +433,16 @@ function HostDashboard() {
                                             to={`/property/${property._id}`}
                                             className="host-action-view"
                                         >
-
                                             <Eye size={17} />
-
                                             View
-
                                         </Link>
 
                                         <Link
                                             to={`/host/edit-property/${property._id}`}
                                             className="host-action-edit"
                                         >
-
                                             <Pencil size={17} />
-
                                             Edit
-
                                         </Link>
 
                                         <button
@@ -525,11 +452,8 @@ function HostDashboard() {
                                                 openDeleteModal(property)
                                             }
                                         >
-
                                             <Trash2 size={17} />
-
                                             Delete
-
                                         </button>
 
                                     </div>
@@ -545,8 +469,6 @@ function HostDashboard() {
                 )}
 
             </section>
-
-            {/* Delete confirmation popup */}
 
             {deleteTarget && (
 
@@ -565,35 +487,24 @@ function HostDashboard() {
                             disabled={deleting}
                             aria-label="Close confirmation"
                         >
-
                             <X size={22} />
-
                         </button>
 
                         <div className="host-delete-icon">
-
                             <AlertTriangle size={32} />
-
                         </div>
 
                         <h2 id="delete-modal-title">
-
                             Delete Property?
-
                         </h2>
 
                         <p>
-
                             Are you sure you want to delete
-
                             <strong> {deleteTarget.title}</strong>?
-
                         </p>
 
                         <p>
-
                             This action cannot be undone.
-
                         </p>
 
                         <div className="host-modal-actions">
@@ -603,9 +514,7 @@ function HostDashboard() {
                                 onClick={closeDeleteModal}
                                 disabled={deleting}
                             >
-
                                 Cancel
-
                             </button>
 
                             <button
@@ -613,13 +522,11 @@ function HostDashboard() {
                                 onClick={handleDelete}
                                 disabled={deleting}
                             >
-
                                 <Trash2 size={18} />
 
                                 {deleting
                                     ? 'Deleting...'
                                     : 'Delete Property'}
-
                             </button>
 
                         </div>
@@ -631,7 +538,6 @@ function HostDashboard() {
             )}
 
         </main>
-
     );
 }
 

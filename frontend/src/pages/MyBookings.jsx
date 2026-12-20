@@ -14,11 +14,11 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { getImageUrl } from '../utils/imageUrl';
 
 import '../styles/MyBookings.css';
 
 function MyBookings() {
-
     const { user, loading: authLoading } = useAuth();
 
     const [bookings, setBookings] = useState([]);
@@ -29,10 +29,7 @@ function MyBookings() {
 
     const [filter, setFilter] = useState('all');
 
-    // Fetch guest bookings
-
     useEffect(() => {
-
         if (!user || user.role !== 'guest') {
             setBookings([]);
             return;
@@ -41,12 +38,10 @@ function MyBookings() {
         let active = true;
 
         const fetchBookings = async () => {
-
             setLoading(true);
             setError('');
 
             try {
-
                 const response = await api.get(
                     '/bookings/my-bookings'
                 );
@@ -56,7 +51,6 @@ function MyBookings() {
                 }
 
             } catch (err) {
-
                 if (active) {
                     setError(
                         err.response?.data?.message ||
@@ -65,11 +59,9 @@ function MyBookings() {
                 }
 
             } finally {
-
                 if (active) {
                     setLoading(false);
                 }
-
             }
         };
 
@@ -81,10 +73,7 @@ function MyBookings() {
 
     }, [user]);
 
-    // Cancel booking
-
     const cancelBooking = async (id) => {
-
         const confirmed = window.confirm(
             'Are you sure you want to cancel this booking?'
         );
@@ -96,7 +85,6 @@ function MyBookings() {
         setSuccess('');
 
         try {
-
             const response = await api.put(
                 `/bookings/${id}/cancel`
             );
@@ -115,23 +103,17 @@ function MyBookings() {
             setSuccess('Booking cancelled successfully');
 
         } catch (err) {
-
             setError(
                 err.response?.data?.message ||
                 'Failed to cancel booking'
             );
 
         } finally {
-
             setCancellingId(null);
-
         }
     };
 
-    // Format date
-
     const formatDate = date => {
-
         return new Date(date).toLocaleDateString(
             'en-IN',
             {
@@ -141,21 +123,14 @@ function MyBookings() {
                 timeZone: 'UTC'
             }
         );
-
     };
 
-    // Calculate total nights
-
     const calculateNights = (checkIn, checkOut) => {
-
         return Math.ceil(
             (new Date(checkOut) - new Date(checkIn)) /
             (1000 * 60 * 60 * 24)
         );
-
     };
-
-    // Authentication checks
 
     if (authLoading) {
         return (
@@ -172,8 +147,6 @@ function MyBookings() {
     if (user.role !== 'guest') {
         return <Navigate to="/" replace />;
     }
-
-    // Booking statistics
 
     const bookingStats = [
         {
@@ -221,8 +194,6 @@ function MyBookings() {
         }
     ];
 
-    // Filter and sort bookings
-
     const filteredBookings = bookings
         .filter(booking =>
             filter === 'all' ||
@@ -234,14 +205,11 @@ function MyBookings() {
         );
 
     return (
-
         <main className="my-bookings-page">
 
             <Link to="/" className="bookings-back">
                 ← Back to properties
             </Link>
-
-            {/* Page heading */}
 
             <div className="bookings-heading">
 
@@ -257,18 +225,14 @@ function MyBookings() {
 
             </div>
 
-            {/* Booking statistics */}
-
             {!loading && (
 
                 <div className="guest-booking-stats">
 
                     {bookingStats.map(stat => {
-
                         const Icon = stat.icon;
 
                         return (
-
                             <button
                                 type="button"
                                 key={stat.status}
@@ -289,9 +253,7 @@ function MyBookings() {
                                 <div
                                     className={`guest-stat-icon ${stat.color}`}
                                 >
-
                                     <Icon size={24} />
-
                                 </div>
 
                                 <span>{stat.title}</span>
@@ -299,16 +261,12 @@ function MyBookings() {
                                 <h2>{stat.count}</h2>
 
                             </button>
-
                         );
-
                     })}
 
                 </div>
 
             )}
-
-            {/* Booking filters */}
 
             {!loading && (
 
@@ -346,33 +304,23 @@ function MyBookings() {
 
             )}
 
-            {/* Error message */}
-
             {error && (
-
                 <div
                     className="bookings-error"
                     role="alert"
                 >
                     {error}
                 </div>
-
             )}
 
-            {/* Success message */}
-
             {success && (
-
                 <div
                     className="bookings-success"
                     role="status"
                 >
                     ✓ {success}
                 </div>
-
             )}
-
-            {/* Booking listings */}
 
             {loading ? (
 
@@ -426,7 +374,6 @@ function MyBookings() {
                 <div className="bookings-grid">
 
                     {filteredBookings.map(booking => {
-
                         const property = booking.property;
 
                         const nights = calculateNights(
@@ -441,14 +388,12 @@ function MyBookings() {
                                 key={booking._id}
                             >
 
-                                {/* Property details */}
-
                                 <div className="booking-property">
 
                                     {property?.images?.[0] ? (
 
                                         <img
-                                            src={property.images[0]}
+                                            src={getImageUrl(property.images[0])}
                                             alt={property.title}
                                         />
 
@@ -463,61 +408,44 @@ function MyBookings() {
                                     <div className="booking-property-info">
 
                                         <span
-                                            className={
-                                                `booking-status ${booking.status}`
-                                            }
+                                            className={`booking-status ${booking.status}`}
                                         >
-
                                             {booking.status}
-
                                         </span>
 
                                         <h2>
-
                                             {property?.title ||
                                                 'Property unavailable'}
-
                                         </h2>
 
                                         <p>
-
                                             <MapPin size={16} />
 
                                             {property?.location ||
                                                 'Location unavailable'}
-
                                         </p>
 
                                         <p>
-
                                             <BedDouble size={16} />
 
                                             {property?.category || 'Stay'}
-
                                         </p>
 
                                     </div>
 
                                 </div>
-
-                                {/* Reservation details */}
 
                                 <div className="booking-information">
 
                                     <div>
 
                                         <span>
-
                                             <CalendarDays size={16} />
-
                                             Check-in
-
                                         </span>
 
                                         <strong>
-
                                             {formatDate(booking.checkIn)}
-
                                         </strong>
 
                                     </div>
@@ -525,17 +453,12 @@ function MyBookings() {
                                     <div>
 
                                         <span>
-
                                             <CalendarDays size={16} />
-
                                             Checkout
-
                                         </span>
 
                                         <strong>
-
                                             {formatDate(booking.checkOut)}
-
                                         </strong>
 
                                     </div>
@@ -543,17 +466,12 @@ function MyBookings() {
                                     <div>
 
                                         <span>
-
                                             <Users size={16} />
-
                                             Guests
-
                                         </span>
 
                                         <strong>
-
                                             {booking.guests}
-
                                         </strong>
 
                                     </div>
@@ -561,26 +479,19 @@ function MyBookings() {
                                     <div>
 
                                         <span>
-
                                             <Clock size={16} />
-
                                             Duration
-
                                         </span>
 
                                         <strong>
-
                                             {nights} {nights === 1
                                                 ? 'night'
                                                 : 'nights'}
-
                                         </strong>
 
                                     </div>
 
                                 </div>
-
-                                {/* Booking amount and actions */}
 
                                 <div className="booking-card-footer">
 
@@ -589,11 +500,9 @@ function MyBookings() {
                                         <span>Total amount</span>
 
                                         <h2>
-
                                             ₹{Number(
                                                 booking.totalPrice
                                             ).toLocaleString('en-IN')}
-
                                         </h2>
 
                                     </div>
@@ -606,9 +515,7 @@ function MyBookings() {
                                                 to={`/property/${property._id}`}
                                                 className="view-property-button"
                                             >
-
                                                 View Property
-
                                             </Link>
 
                                         )}
@@ -641,7 +548,6 @@ function MyBookings() {
                             </article>
 
                         );
-
                     })}
 
                 </div>
@@ -649,7 +555,6 @@ function MyBookings() {
             )}
 
         </main>
-
     );
 }
 

@@ -1,16 +1,16 @@
-
 import { useState } from 'react';
 import { ImageOff, Users, BedDouble } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import WishlistButton from './WishlistButton';
+import { getImageUrl } from '../utils/imageUrl';
 
 import '../styles/PropertyCard.css';
 
 function PropertyCard({ property, onWishlistChange }) {
-    const [imageError, setImageError] = useState(false);
+    const [failedImage, setFailedImage] = useState('');
 
-    const image = property.images?.[0];
+    const image = getImageUrl(property.images?.[0]);
 
     return (
         <article className="property-card">
@@ -19,14 +19,13 @@ function PropertyCard({ property, onWishlistChange }) {
                 to={`/property/${property._id}`}
                 className="property-card-link"
             >
-
                 <div className="property-image">
 
-                    {image && !imageError ? (
+                    {image && failedImage !== image ? (
                         <img
                             src={image}
                             alt={property.title}
-                            onError={() => setImageError(true)}
+                            onError={() => setFailedImage(image)}
                             loading="lazy"
                         />
                     ) : (
@@ -75,7 +74,6 @@ function PropertyCard({ property, onWishlistChange }) {
 
             </Link>
 
-            {/* Wishlist Heart Button */}
             <WishlistButton
                 propertyId={property._id}
                 onWishlistChange={onWishlistChange}

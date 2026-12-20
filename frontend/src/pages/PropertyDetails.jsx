@@ -1,10 +1,5 @@
 import { useEffect, useState } from 'react';
-
-import {
-    Link,
-    useParams,
-    useNavigate
-} from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 
 import {
     ArrowLeft,
@@ -15,9 +10,9 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
-
 import api from '../services/api';
 
+import PropertyGallery from '../components/PropertyGallery';
 import PropertyReviews from '../components/PropertyReviews';
 
 import '../styles/PropertyDetails.css';
@@ -25,32 +20,26 @@ import '../styles/PropertyDetails.css';
 function PropertyDetails() {
 
     const { id } = useParams();
-
     const navigate = useNavigate();
-
     const { user } = useAuth();
 
     const [property, setProperty] = useState(null);
-
     const [loading, setLoading] = useState(true);
-
     const [loadError, setLoadError] = useState('');
 
     const [checkIn, setCheckIn] = useState('');
-
     const [checkOut, setCheckOut] = useState('');
-
     const [guests, setGuests] = useState(1);
 
     const [bookingLoading, setBookingLoading] = useState(false);
-
     const [error, setError] = useState('');
-
     const [success, setSuccess] = useState('');
 
     // Fetch property details
 
     useEffect(() => {
+
+        let active = true;
 
         const fetchProperty = async () => {
 
@@ -61,6 +50,7 @@ function PropertyDetails() {
                 setError('');
                 setSuccess('');
                 setProperty(null);
+
                 setCheckIn('');
                 setCheckOut('');
                 setGuests(1);
@@ -69,18 +59,26 @@ function PropertyDetails() {
                     `/properties/${id}`
                 );
 
-                setProperty(response.data);
+                if (active) {
+                    setProperty(response.data);
+                }
 
             } catch (err) {
 
-                setLoadError(
-                    err.response?.data?.message ||
-                    'Failed to load property details'
-                );
+                if (active) {
+
+                    setLoadError(
+                        err.response?.data?.message ||
+                        'Failed to load property details'
+                    );
+
+                }
 
             } finally {
 
-                setLoading(false);
+                if (active) {
+                    setLoading(false);
+                }
 
             }
 
@@ -88,9 +86,13 @@ function PropertyDetails() {
 
         fetchProperty();
 
+        return () => {
+            active = false;
+        };
+
     }, [id]);
 
-    // Get local date
+    // Get today's date
 
     const getLocalDate = () => {
 
@@ -117,13 +119,10 @@ function PropertyDetails() {
     const calculateNights = () => {
 
         if (!checkIn || !checkOut) {
-
             return 0;
-
         }
 
         const startDate = new Date(checkIn);
-
         const endDate = new Date(checkOut);
 
         const difference =
@@ -145,7 +144,7 @@ function PropertyDetails() {
 
     const totalPrice = (price * nights) + serviceFee;
 
-    // Format price
+    // Format Indian currency
 
     const formatPrice = (amount) => {
 
@@ -160,14 +159,11 @@ function PropertyDetails() {
         const selectedDate = event.target.value;
 
         setCheckIn(selectedDate);
-
         setError('');
         setSuccess('');
 
         if (checkOut && checkOut <= selectedDate) {
-
             setCheckOut('');
-
         }
 
     };
@@ -178,10 +174,12 @@ function PropertyDetails() {
 
         event.preventDefault();
 
+        if (bookingLoading || success) {
+            return;
+        }
+
         setError('');
         setSuccess('');
-
-        // Check login
 
         if (!user) {
 
@@ -191,17 +189,15 @@ function PropertyDetails() {
 
         }
 
-        // Only guests can reserve
-
         if (user.role !== 'guest') {
 
-            setError('Only guests can book properties');
+            setError(
+                'Only guests can book properties'
+            );
 
             return;
 
         }
-
-        // Check property availability
 
         if (!property?.isAvailable) {
 
@@ -212,8 +208,6 @@ function PropertyDetails() {
             return;
 
         }
-
-        // Validate dates
 
         if (!checkIn || !checkOut) {
 
@@ -244,8 +238,6 @@ function PropertyDetails() {
             return;
 
         }
-
-        // Validate guests
 
         const guestCount = Number(guests);
 
@@ -315,9 +307,7 @@ function PropertyDetails() {
             <main className="property-details-page">
 
                 <p className="property-loading">
-
                     Loading property details...
-
                 </p>
 
             </main>
@@ -338,11 +328,9 @@ function PropertyDetails() {
                     to="/"
                     className="property-back"
                 >
-
                     <ArrowLeft size={18} />
 
                     Back to properties
-
                 </Link>
 
                 <div className="property-error">
@@ -350,9 +338,7 @@ function PropertyDetails() {
                     <AlertCircle size={25} />
 
                     <h2>
-
                         {loadError || 'Property not found'}
-
                     </h2>
 
                 </div>
@@ -367,7 +353,7 @@ function PropertyDetails() {
 
         <main className="property-details-page">
 
-            {/* Back button */}
+            {/* Back Button */}
 
             <Link
                 to="/"
@@ -380,11 +366,13 @@ function PropertyDetails() {
 
             </Link>
 
-            {/* Property title */}
+            {/* Property Header */}
 
             <div className="property-details-header">
 
-                <h1>{property.title}</h1>
+                <h1>
+                    {property.title}
+                </h1>
 
                 <p className="property-details-location">
 
@@ -396,45 +384,28 @@ function PropertyDetails() {
 
             </div>
 
-            {/* Property image */}
+            {/* Advanced Property Image Gallery */}
 
-            <div className="property-details-image">
+            <PropertyGallery
+                key={property._id}
+                images={property.images}
+                title={property.title}
+            />
 
-                {property.images?.length > 0 ? (
-
-                    <img
-                        src={property.images[0]}
-                        alt={property.title}
-                    />
-
-                ) : (
-
-                    <div className="property-image-placeholder">
-
-                        No image available
-
-                    </div>
-
-                )}
-
-            </div>
-
-            {/* Main property layout */}
+            {/* Main Property Layout */}
 
             <div className="property-details-layout">
 
-                {/* Left section */}
+                {/* Property Information */}
 
                 <div className="property-details-info">
 
-                    {/* Property information */}
+                    {/* Property Capacity */}
 
                     <section className="property-info-section">
 
                         <h2>
-
                             Entire {property.category}
-
                         </h2>
 
                         <p>
@@ -453,7 +424,7 @@ function PropertyDetails() {
 
                     </section>
 
-                    {/* Host information */}
+                    {/* Host Information */}
 
                     <section className="property-info-section">
 
@@ -467,21 +438,27 @@ function PropertyDetails() {
 
                     </section>
 
-                    {/* Description */}
+                    {/* Property Description */}
 
                     <section className="property-info-section">
 
-                        <h2>About this place</h2>
+                        <h2>
+                            About this place
+                        </h2>
 
-                        <p>{property.description}</p>
+                        <p>
+                            {property.description}
+                        </p>
 
                     </section>
 
-                    {/* Amenities */}
+                    {/* Property Amenities */}
 
                     <section className="property-info-section">
 
-                        <h2>What this place offers</h2>
+                        <h2>
+                            What this place offers
+                        </h2>
 
                         <div className="amenities-grid">
 
@@ -497,7 +474,9 @@ function PropertyDetails() {
 
                                             <Check size={18} />
 
-                                            <span>{amenity}</span>
+                                            <span>
+                                                {amenity}
+                                            </span>
 
                                         </div>
 
@@ -506,7 +485,9 @@ function PropertyDetails() {
 
                             ) : (
 
-                                <p>No amenities listed.</p>
+                                <p>
+                                    No amenities listed.
+                                </p>
 
                             )}
 
@@ -516,34 +497,36 @@ function PropertyDetails() {
 
                 </div>
 
-                {/* Right section - Reservation */}
+                {/* Booking Card */}
 
                 <aside className="booking-card">
+
+                    {/* Property Price */}
 
                     <div className="booking-price">
 
                         <strong>
-
                             ₹{formatPrice(price)}
-
                         </strong>
 
-                        <span> / night</span>
+                        <span>
+                            / night
+                        </span>
 
                     </div>
 
+                    {/* Booking Form */}
+
                     <form onSubmit={handleBooking}>
 
-                        {/* Booking dates */}
-
                         <div className="booking-dates">
+
+                            {/* Check-in Date */}
 
                             <div className="booking-field">
 
                                 <label htmlFor="check-in">
-
                                     Check-in
-
                                 </label>
 
                                 <input
@@ -552,17 +535,18 @@ function PropertyDetails() {
                                     min={today}
                                     value={checkIn}
                                     onChange={handleCheckIn}
+                                    disabled={bookingLoading}
                                     required
                                 />
 
                             </div>
 
+                            {/* Checkout Date */}
+
                             <div className="booking-field">
 
                                 <label htmlFor="check-out">
-
                                     Checkout
-
                                 </label>
 
                                 <input
@@ -580,6 +564,7 @@ function PropertyDetails() {
                                         setSuccess('');
 
                                     }}
+                                    disabled={bookingLoading}
                                     required
                                 />
 
@@ -587,14 +572,12 @@ function PropertyDetails() {
 
                         </div>
 
-                        {/* Guests */}
+                        {/* Number of Guests */}
 
                         <div className="booking-field">
 
                             <label htmlFor="booking-guests">
-
                                 Guests
-
                             </label>
 
                             <input
@@ -602,6 +585,7 @@ function PropertyDetails() {
                                 type="number"
                                 min="1"
                                 max={property.maxGuests}
+                                step="1"
                                 value={guests}
                                 onChange={event => {
 
@@ -613,12 +597,13 @@ function PropertyDetails() {
                                     setSuccess('');
 
                                 }}
+                                disabled={bookingLoading}
                                 required
                             />
 
                         </div>
 
-                        {/* Error message */}
+                        {/* Booking Error */}
 
                         {error && (
 
@@ -633,7 +618,7 @@ function PropertyDetails() {
 
                         )}
 
-                        {/* Success message */}
+                        {/* Booking Success */}
 
                         {success && (
 
@@ -644,13 +629,15 @@ function PropertyDetails() {
 
                                 <CheckCircle size={18} />
 
-                                <span>{success}</span>
+                                <span>
+                                    {success}
+                                </span>
 
                             </div>
 
                         )}
 
-                        {/* Reserve button */}
+                        {/* Reserve Button */}
 
                         <button
                             type="submit"
@@ -674,19 +661,19 @@ function PropertyDetails() {
 
                                         ? 'Unavailable'
 
-                                        : 'Reserve'}
+                                        : 'Reserve'
+
+                            }
 
                         </button>
 
                     </form>
 
                     <p className="booking-note">
-
                         You won't be charged yet
-
                     </p>
 
-                    {/* View bookings after success */}
+                    {/* View My Bookings */}
 
                     {success && (
 
@@ -701,7 +688,7 @@ function PropertyDetails() {
 
                     )}
 
-                    {/* Price calculation */}
+                    {/* Booking Price Breakdown */}
 
                     {nights > 0 && (
 
@@ -727,32 +714,38 @@ function PropertyDetails() {
 
                                 <span>
 
-                                    ₹{formatPrice(price * nights)}
+                                    ₹{formatPrice(
+                                        price * nights
+                                    )}
 
                                 </span>
 
                             </div>
+
+                            {/* Service Fee */}
 
                             <div className="price-row">
 
-                                <span>Service fee</span>
+                                <span>
+                                    Service fee
+                                </span>
 
                                 <span>
-
                                     ₹{formatPrice(serviceFee)}
-
                                 </span>
 
                             </div>
 
+                            {/* Total Booking Amount */}
+
                             <div className="price-total">
 
-                                <strong>Total</strong>
+                                <strong>
+                                    Total
+                                </strong>
 
                                 <strong>
-
                                     ₹{formatPrice(totalPrice)}
-
                                 </strong>
 
                             </div>
@@ -765,9 +758,7 @@ function PropertyDetails() {
 
             </div>
 
-            {/* ==============================
-                REVIEWS AND RATINGS SECTION
-            ============================== */}
+            {/* Property Reviews Section */}
 
             <PropertyReviews
                 key={property._id}

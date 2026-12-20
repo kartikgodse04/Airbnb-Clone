@@ -260,3 +260,74 @@
         height: 220px;
     }
 }
+/* ADVANCED PROPERTY IMAGE MANAGEMENT */
+
+.edit-property-fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.edit-photo-information {
+    padding: 18px 20px;
+    margin-bottom: 25px;
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+    background: #eff6ff;
+}
+
+.edit-photo-information p {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #1e40af;
+    line-height: 1.7;
+}
+
+.edit-photo-information small {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.edit-property-fieldset:disabled {
+    opacity: 0.75;
+}
+
+.edit-cancel-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.edit-property-form .image-uploader {
+    margin-bottom: 30px;
+}
+
+.edit-property-form .upload-preview-grid {
+    grid-template-columns: repeat(
+        3,
+        minmax(0, 1fr)
+    );
+}
+
+.edit-property-form .upload-preview-card img {
+    height: 190px;
+}
+
+@media (max-width: 600px) {
+
+    .edit-property-form .upload-preview-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+    .edit-property-form .upload-preview-card img {
+        height: 130px;
+    }
+
+    .edit-photo-information {
+        padding: 14px;
+    }
+
+}

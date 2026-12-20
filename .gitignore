@@ -4,3 +4,15 @@ dist/
 # Local Postman files
 .postman/
 postman/
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Build files
+dist/
+
+# Uploaded property images
+backend/uploads/*
+!backend/uploads/.gitkeep
