@@ -1,4 +1,3 @@
-
 import {
     BrowserRouter,
     Routes,
@@ -19,6 +18,7 @@ import AddProperty from './pages/AddProperty';
 import EditProperty from './pages/EditProperty';
 import HostBookings from './pages/HostBookings';
 import Wishlist from './pages/Wishlist';
+import Profile from './pages/Profile';
 
 // Authentication
 import { AuthProvider } from './context/AuthContext';
@@ -60,6 +60,12 @@ function App() {
                     <Route
                         path="/register"
                         element={<Register />}
+                    />
+
+                    {/* User Profile */}
+                    <Route
+                        path="/profile"
+                        element={<Profile />}
                     />
 
                     {/* Guest Bookings */}

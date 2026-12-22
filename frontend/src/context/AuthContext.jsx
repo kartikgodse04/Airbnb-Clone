@@ -26,13 +26,16 @@ export function AuthProvider({ children }) {
             }
 
             try {
+
                 const response = await api.get('/auth/profile');
 
                 setUser(response.data.user);
 
             } catch (error) {
 
-                localStorage.removeItem('token');
+                if (error.response?.status === 401) {
+                    localStorage.removeItem('token');
+                }
 
                 setUser(null);
 
@@ -47,6 +50,7 @@ export function AuthProvider({ children }) {
 
     }, []);
 
+    // Login user
     const login = async (email, password) => {
 
         const response = await api.post('/auth/login', {
@@ -67,11 +71,95 @@ export function AuthProvider({ children }) {
         return user;
     };
 
+    // Logout user
     const logout = () => {
 
         localStorage.removeItem('token');
 
         setUser(null);
+    };
+
+    // Refresh user profile
+    const refreshUser = async () => {
+
+        const response = await api.get('/auth/profile');
+
+        setUser(response.data.user);
+
+        return response.data.user;
+    };
+
+    // Update user profile
+    const updateProfile = async (profileData) => {
+
+        const response = await api.put(
+            '/auth/profile',
+            profileData
+        );
+
+        setUser(response.data.user);
+
+        return response.data;
+    };
+
+    // Change password
+    const changePassword = async (passwordData) => {
+
+        const response = await api.put(
+            '/auth/change-password',
+            passwordData
+        );
+
+        return response.data;
+    };
+
+    // Upload profile image
+    const uploadProfileImage = async (file) => {
+
+        const formData = new FormData();
+
+        formData.append('profileImage', file);
+
+        const response = await api.post(
+            '/uploads/profile',
+            formData
+        );
+
+        setUser((previousUser) => {
+
+            if (!previousUser) {
+                return previousUser;
+            }
+
+            return {
+                ...previousUser,
+                profileImage: response.data.profileImage
+            };
+        });
+
+        return response.data;
+    };
+
+    // Remove profile image
+    const removeProfileImage = async () => {
+
+        const response = await api.delete(
+            '/uploads/profile'
+        );
+
+        setUser((previousUser) => {
+
+            if (!previousUser) {
+                return previousUser;
+            }
+
+            return {
+                ...previousUser,
+                profileImage: ''
+            };
+        });
+
+        return response.data;
     };
 
     return (
@@ -80,7 +168,12 @@ export function AuthProvider({ children }) {
                 user,
                 loading,
                 login,
-                logout
+                logout,
+                refreshUser,
+                updateProfile,
+                changePassword,
+                uploadProfileImage,
+                removeProfileImage
             }}
         >
             {children}
