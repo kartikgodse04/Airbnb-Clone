@@ -182,8 +182,10 @@ function PropertyDetails() {
         setError('');
         setSuccess('');
 
-        if (checkOut && checkOut <= selectedDate) {
+        if (!selectedDate || (checkOut && checkOut <= selectedDate)) {
+
             setCheckOut('');
+
         }
 
     };
@@ -193,6 +195,22 @@ function PropertyDetails() {
     const handleCheckOut = (event) => {
 
         setCheckOut(event.target.value);
+        setError('');
+        setSuccess('');
+
+    };
+
+    // Handle interactive calendar date selection
+
+    const handleCalendarDateSelect = (startDate, endDate) => {
+
+        if (bookingLoading) {
+            return;
+        }
+
+        setCheckIn(startDate);
+        setCheckOut(endDate);
+
         setError('');
         setSuccess('');
 
@@ -364,6 +382,11 @@ function PropertyDetails() {
             // Refresh availability calendar
 
             setCalendarRefresh(previous => previous + 1);
+
+            // Clear dates after successful booking
+
+            setCheckIn('');
+            setCheckOut('');
 
         } catch (err) {
 
@@ -585,13 +608,18 @@ function PropertyDetails() {
 
                     </section>
 
-                    {/* Availability Calendar */}
+                    {/* Interactive Availability Calendar */}
 
                     <section className="property-info-section">
 
                         <AvailabilityCalendar
                             key={`${property._id}-${calendarRefresh}`}
                             propertyId={property._id}
+                            checkIn={checkIn}
+                            checkOut={checkOut}
+                            price={property.price}
+                            disabled={bookingLoading}
+                            onDateSelect={handleCalendarDateSelect}
                         />
 
                     </section>

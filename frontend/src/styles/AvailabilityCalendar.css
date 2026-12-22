@@ -232,3 +232,230 @@
         gap: 12px;
     }
 }
+/* =====================================
+   Interactive Availability Calendar
+===================================== */
+
+.calendar-selected-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.calendar-date-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #ffffff;
+    transition: all 0.25s ease;
+}
+
+.calendar-date-box span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    color: #717171;
+}
+
+.calendar-date-box strong {
+    font-size: 15px;
+    color: #222222;
+}
+
+.calendar-date-box.active-date-box {
+    border-color: #ff385c;
+    background: #fff5f7;
+    box-shadow: 0 0 0 2px rgba(255, 56, 92, 0.08);
+}
+
+.calendar-selection-info {
+    padding: 12px;
+    margin-bottom: 20px;
+    background: #f8fafc;
+    color: #475569;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Interactive calendar buttons */
+
+.availability-day {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.availability-day:not(:disabled):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+}
+
+.availability-day:focus-visible {
+    outline: 2px solid #ff385c;
+    outline-offset: 2px;
+}
+
+.availability-day:disabled {
+    cursor: not-allowed;
+}
+
+.availability-day.selected-start,
+.availability-day.selected-end {
+    background: linear-gradient(
+        135deg,
+        #ff385c,
+        #e61e4d
+    );
+    color: #ffffff;
+    border-color: #e61e4d;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(230, 30, 77, 0.2);
+}
+
+.availability-day.selected-range {
+    background: #ffe4ec;
+    color: #e61e4d;
+    border-color: #ffc5d5;
+    font-weight: 600;
+}
+
+.availability-day.booked:not(:disabled) {
+    cursor: pointer;
+}
+
+/* Selected date legend */
+
+.availability-legend .legend-selected {
+    background: #ff385c;
+    border: 1px solid #e61e4d;
+}
+
+/* Selection error */
+
+.calendar-selection-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    margin-top: 18px;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.calendar-selection-error svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* Calendar price summary */
+
+.calendar-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.calendar-price-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.calendar-price-summary span {
+    color: #717171;
+    font-size: 13px;
+}
+
+.calendar-price-summary strong {
+    font-size: 25px;
+    font-weight: 700;
+    color: #222222;
+}
+
+/* Clear dates button */
+
+.calendar-clear-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 16px;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #222222;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.calendar-clear-button:hover:not(:disabled) {
+    background: #fff1f4;
+    color: #e61e4d;
+    border-color: #ff385c;
+}
+
+.calendar-clear-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 600px) {
+
+    .calendar-selected-dates {
+        gap: 8px;
+    }
+
+    .calendar-date-box {
+        padding: 12px;
+    }
+
+    .calendar-date-box strong {
+        font-size: 12px;
+    }
+
+    .calendar-date-box span {
+        font-size: 10px;
+    }
+
+    .calendar-bottom {
+        flex-wrap: wrap;
+    }
+
+    .calendar-price-summary strong {
+        font-size: 21px;
+    }
+
+    .calendar-clear-button {
+        padding: 10px 12px;
+    }
+
+    .availability-day:not(:disabled):hover {
+        transform: none;
+    }
+}
