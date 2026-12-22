@@ -12,6 +12,7 @@ const reviewRoutes = require('./routes/reviewRoutes');
 const hostRoutes = require('./routes/hostRoutes');
 const wishlistRoutes = require('./routes/wishlistRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 dotenv.config();
 
@@ -22,7 +23,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Serve uploaded property images
+// Serve uploaded images
 app.use(
     '/uploads',
     express.static(
@@ -46,6 +47,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/host', hostRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/admin', adminRoutes);
 
 const PORT = process.env.PORT || 5000;
 

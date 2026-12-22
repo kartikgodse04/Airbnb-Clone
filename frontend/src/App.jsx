@@ -19,6 +19,7 @@ import EditProperty from './pages/EditProperty';
 import HostBookings from './pages/HostBookings';
 import Wishlist from './pages/Wishlist';
 import Profile from './pages/Profile';
+import AdminDashboard from './pages/AdminDashboard';
 
 // Authentication
 import { AuthProvider } from './context/AuthContext';
@@ -102,6 +103,12 @@ function App() {
                     <Route
                         path="/host/bookings"
                         element={<HostBookings />}
+                    />
+
+                    {/* Admin Dashboard */}
+                    <Route
+                        path="/admin"
+                        element={<AdminDashboard />}
                     />
 
                 </Routes>

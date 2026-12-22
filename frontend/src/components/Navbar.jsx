@@ -21,7 +21,8 @@ import {
     LayoutDashboard,
     CalendarDays,
     Heart,
-    UserRound
+    UserRound,
+    ShieldCheck
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -165,6 +166,18 @@ function Navbar() {
                         className="host-link"
                     >
                         Host Dashboard
+                    </Link>
+
+                )}
+
+                {/* Admin Dashboard Link */}
+                {user?.role === 'admin' && (
+
+                    <Link
+                        to="/admin"
+                        className="host-link"
+                    >
+                        Admin Dashboard
                     </Link>
 
                 )}
@@ -348,6 +361,29 @@ function Navbar() {
                                             <LayoutDashboard size={18} />
 
                                             Host Dashboard
+
+                                        </Link>
+
+                                    )}
+
+                                    {/* Admin Dashboard */}
+                                    {user.role === 'admin' && (
+
+                                        <Link
+                                            to="/admin"
+                                            className={
+                                                location.pathname === '/admin'
+                                                    ? 'dropdown-active'
+                                                    : ''
+                                            }
+                                            onClick={() =>
+                                                setMenuOpen(false)
+                                            }
+                                        >
+
+                                            <ShieldCheck size={18} />
+
+                                            Admin Dashboard
 
                                         </Link>
 
