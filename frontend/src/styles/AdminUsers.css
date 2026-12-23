@@ -1,0 +1,723 @@
+
+/* ==========================================
+   ADMIN USER MANAGEMENT
+========================================== */
+
+.au-container {
+    width: 100%;
+    min-width: 0;
+    color: #172033;
+    animation: auFadeIn 0.4s ease;
+}
+
+.au-container *,
+.au-modal-overlay * {
+    box-sizing: border-box;
+}
+
+/* Page Header */
+
+.au-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.au-eyebrow {
+    color: #ff385c;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.au-header h1 {
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 800;
+    margin: 8px 0;
+    letter-spacing: -1px;
+}
+
+.au-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Refresh Button */
+
+.au-refresh-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ff385c, #e91e63);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(255, 56, 92, 0.22);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.au-refresh-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(255, 56, 92, 0.3);
+}
+
+.au-refresh-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Statistics Cards */
+
+.au-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.au-stat-card {
+    background: #ffffff;
+    border: 1px solid #eef0f5;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.au-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.09);
+}
+
+.au-stat-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    margin-bottom: 18px;
+}
+
+.au-stat-icon.blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.au-stat-icon.cyan {
+    background: #cffafe;
+    color: #0891b2;
+}
+
+.au-stat-icon.purple {
+    background: #f3e8ff;
+    color: #9333ea;
+}
+
+.au-stat-icon.green {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.au-stat-card p {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.au-stat-card h2 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0;
+    color: #172033;
+}
+
+/* Table Container */
+
+.au-table-card {
+    background: #ffffff;
+    border: 1px solid #eef0f5;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(15, 23, 42, 0.05);
+}
+
+/* Search and Filter Toolbar */
+
+.au-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 24px;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.au-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    max-width: 480px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 15px;
+    color: #64748b;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.au-search:focus-within {
+    border-color: #ff385c;
+    box-shadow: 0 0 0 4px rgba(255, 56, 92, 0.08);
+    background: #ffffff;
+}
+
+.au-search input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #172033;
+    font-size: 14px;
+}
+
+.au-search input::placeholder {
+    color: #94a3b8;
+}
+
+.au-search button {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 3px;
+}
+
+.au-role-filter {
+    min-width: 155px;
+    padding: 13px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.au-role-filter:focus {
+    outline: 2px solid #ff385c;
+    outline-offset: 2px;
+}
+
+/* Users Table */
+
+.au-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.au-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.au-table thead {
+    background: #f8fafc;
+}
+
+.au-table th {
+    padding: 18px 20px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+}
+
+.au-table td {
+    padding: 18px 20px;
+    font-size: 13px;
+    color: #475569;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.au-table tbody tr {
+    transition: background 0.2s;
+}
+
+.au-table tbody tr:hover {
+    background: #fff8fa;
+}
+
+/* User Avatar */
+
+.au-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.au-user span {
+    color: #172033;
+    font-weight: 700;
+}
+
+.au-avatar {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #ffe4e9;
+    color: #ff385c;
+    overflow: hidden;
+}
+
+.au-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+/* Role Badges */
+
+.au-role-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.au-role-badge.guest {
+    color: #0369a1;
+    background: #e0f2fe;
+}
+
+.au-role-badge.host {
+    color: #7e22ce;
+    background: #f3e8ff;
+}
+
+.au-role-badge.admin {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+/* View Button */
+
+.au-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 1px solid #ffd2dc;
+    border-radius: 9px;
+    background: #fff1f4;
+    color: #e11d48;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.au-view-btn:hover {
+    background: #ff385c;
+    color: #ffffff;
+    border-color: #ff385c;
+}
+
+/* Pagination */
+
+.au-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 22px 24px;
+}
+
+.au-pagination p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.au-page-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.au-page-buttons button {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.au-page-buttons button:hover:not(:disabled) {
+    background: #ff385c;
+    color: white;
+    border-color: #ff385c;
+}
+
+.au-page-buttons button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.au-page-buttons span {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+}
+
+/* Loading and Empty States */
+
+.au-loading,
+.au-empty {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 30px;
+    text-align: center;
+    color: #94a3b8;
+}
+
+.au-loading svg {
+    color: #ff385c;
+}
+
+.au-empty h3 {
+    color: #334155;
+    margin: 0;
+}
+
+.au-loading p,
+.au-empty p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Error State */
+
+.au-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.au-error button {
+    border: none;
+    border-radius: 8px;
+    background: #dc2626;
+    color: #ffffff;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* User Details Modal */
+
+.au-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(6px);
+    animation: auFadeIn 0.2s ease;
+}
+
+.au-modal {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 26px;
+    padding: 32px;
+    box-shadow: 0 25px 80px rgba(15, 23, 42, 0.25);
+    animation: auModalIn 0.3s ease;
+}
+
+.au-close-btn {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+}
+
+.au-close-btn:hover {
+    background: #ffe4e9;
+    color: #ff385c;
+}
+
+.au-modal-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.au-modal-profile .au-avatar {
+    width: 90px;
+    height: 90px;
+    border: 4px solid #ffe4e9;
+}
+
+.au-modal-profile .au-avatar svg {
+    width: 40px;
+    height: 40px;
+}
+
+.au-modal-profile h2 {
+    color: #172033;
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.au-modal-details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 0;
+}
+
+.au-detail-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.au-detail-row svg {
+    flex-shrink: 0;
+    color: #ff385c;
+}
+
+.au-detail-row div {
+    min-width: 0;
+}
+
+.au-detail-row small {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.au-detail-row p {
+    color: #172033;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.au-modal-done {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    background: linear-gradient(135deg, #ff385c, #e91e63);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Keyboard Focus */
+
+.au-container button:focus-visible,
+.au-modal button:focus-visible {
+    outline: 2px solid #ff385c;
+    outline-offset: 3px;
+}
+
+/* Animations */
+
+.au-spin {
+    animation: auSpin 1s linear infinite;
+}
+
+@keyframes auSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes auFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes auModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1200px) {
+    .au-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .au-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .au-refresh-btn {
+        width: 100%;
+    }
+
+    .au-stats-grid {
+        gap: 12px;
+    }
+
+    .au-stat-card {
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .au-stat-card h2 {
+        font-size: 27px;
+    }
+
+    .au-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+    }
+
+    .au-search {
+        max-width: 100%;
+    }
+
+    .au-role-filter {
+        width: 100%;
+    }
+
+    .au-pagination {
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .au-modal {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 380px) {
+    .au-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .au-modal-overlay {
+        padding: 12px;
+    }
+
+    .au-modal {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .au-container *,
+    .au-container,
+    .au-modal-overlay,
+    .au-modal,
+    .au-modal * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

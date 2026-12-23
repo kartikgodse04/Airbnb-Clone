@@ -1,3 +1,4 @@
+
 const express = require('express');
 
 const router = express.Router();
@@ -8,16 +9,30 @@ const {
 } = require('../middleware/authMiddleware');
 
 const {
-    getDashboardStats
+    getDashboardStats,
+    getAllUsers
 } = require('../controllers/adminController');
 
-// Admin dashboard statistics
+// ==========================================
+// ADMIN DASHBOARD STATISTICS
+// ==========================================
 
 router.get(
     '/dashboard',
     protect,
     adminOnly,
     getDashboardStats
+);
+
+// ==========================================
+// ADMIN USER MANAGEMENT
+// ==========================================
+
+router.get(
+    '/users',
+    protect,
+    adminOnly,
+    getAllUsers
 );
 
 module.exports = router;
