@@ -23,6 +23,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
 import AdminUsers from './AdminUsers';
+import AdminProperties from './AdminProperties';
 
 import '../styles/AdminDashboard.css';
 
@@ -286,8 +287,21 @@ function AdminDashboard() {
 
                     <button
                         type="button"
-                        className="admin-menu-item"
-                        disabled
+                        className={
+                            `admin-menu-item ${
+                                activeSection === 'properties'
+                                    ? 'active'
+                                    : ''
+                            }`
+                        }
+                        aria-current={
+                            activeSection === 'properties'
+                                ? 'page'
+                                : undefined
+                        }
+                        onClick={() => {
+                            setActiveSection('properties');
+                        }}
                     >
 
                         <House size={20} />
@@ -331,6 +345,14 @@ function AdminDashboard() {
                 {activeSection === 'users' && (
 
                     <AdminUsers />
+
+                )}
+
+                {/* Property Management Section */}
+
+                {activeSection === 'properties' && (
+
+                    <AdminProperties />
 
                 )}
 

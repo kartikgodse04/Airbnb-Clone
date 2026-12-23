@@ -1,4 +1,3 @@
-
 const express = require('express');
 
 const router = express.Router();
@@ -10,7 +9,8 @@ const {
 
 const {
     getDashboardStats,
-    getAllUsers
+    getAllUsers,
+    getAllProperties
 } = require('../controllers/adminController');
 
 // ==========================================
@@ -33,6 +33,17 @@ router.get(
     protect,
     adminOnly,
     getAllUsers
+);
+
+// ==========================================
+// ADMIN PROPERTY MANAGEMENT
+// ==========================================
+
+router.get(
+    '/properties',
+    protect,
+    adminOnly,
+    getAllProperties
 );
 
 module.exports = router;

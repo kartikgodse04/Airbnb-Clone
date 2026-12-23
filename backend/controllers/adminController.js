@@ -98,8 +98,6 @@ const getAllUsers = async (req, res) => {
             limit = '10'
         } = req.query;
 
-        // Validate query parameters
-
         if (
             typeof search !== 'string' ||
             typeof role !== 'string' ||
@@ -187,8 +185,6 @@ const getAllUsers = async (req, res) => {
 
         const skip = (currentPage - 1) * pageSize;
 
-        // Fetch users and total matching records
-
         const [users, totalUsers] = await Promise.all([
 
             User.find(filter)
@@ -239,10 +235,226 @@ const getAllUsers = async (req, res) => {
 };
 
 // ==========================================
+// GET ALL PROPERTIES WITH SEARCH AND FILTERS
+// ==========================================
+
+const getAllProperties = async (req, res) => {
+
+    try {
+
+        const {
+            search = '',
+            category = 'all',
+            availability = 'all',
+            page = '1',
+            limit = '10'
+        } = req.query;
+
+        // Validate query parameters
+
+        if (
+            typeof search !== 'string' ||
+            typeof category !== 'string' ||
+            typeof availability !== 'string' ||
+            typeof page !== 'string' ||
+            typeof limit !== 'string'
+        ) {
+            return res.status(400).json({
+                message: 'Invalid query parameters'
+            });
+        }
+
+        // Validate availability filter
+
+        const allowedAvailability = [
+            'all',
+            'available',
+            'unavailable'
+        ];
+
+        if (!allowedAvailability.includes(availability)) {
+            return res.status(400).json({
+                message: 'Invalid availability filter'
+            });
+        }
+
+        // Validate pagination
+
+        const currentPage = Number(page);
+        const pageSize = Number(limit);
+
+        if (
+            !Number.isSafeInteger(currentPage) ||
+            currentPage < 1 ||
+            currentPage > 100000 ||
+            !Number.isSafeInteger(pageSize) ||
+            pageSize < 1 ||
+            pageSize > 100
+        ) {
+            return res.status(400).json({
+                message: 'Invalid pagination parameters'
+            });
+        }
+
+        const filter = {};
+
+        // Filter by property availability
+
+        if (availability === 'available') {
+            filter.isAvailable = true;
+        }
+
+        if (availability === 'unavailable') {
+            filter.isAvailable = { $ne: true };
+        }
+
+        // Filter by category
+
+        const categoryText = category.trim();
+
+        if (
+            categoryText.length === 0 ||
+            categoryText.length > 100
+        ) {
+            return res.status(400).json({
+                message: 'Invalid property category'
+            });
+        }
+
+        if (categoryText.toLowerCase() !== 'all') {
+
+            const escapedCategory = categoryText.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                '\\$&'
+            );
+
+            filter.category = {
+                $regex: `^${escapedCategory}$`,
+                $options: 'i'
+            };
+
+        }
+
+        // Search by title or location
+
+        const searchText = search.trim();
+
+        if (searchText.length > 100) {
+            return res.status(400).json({
+                message: 'Search must not exceed 100 characters'
+            });
+        }
+
+        if (searchText) {
+
+            const escapedSearch = searchText.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                '\\$&'
+            );
+
+            filter.$or = [
+
+                {
+                    title: {
+                        $regex: escapedSearch,
+                        $options: 'i'
+                    }
+                },
+
+                {
+                    location: {
+                        $regex: escapedSearch,
+                        $options: 'i'
+                    }
+                }
+
+            ];
+
+        }
+
+        // Calculate pagination
+
+        const skip = (currentPage - 1) * pageSize;
+
+        // Fetch properties, matching count and categories
+
+        const [
+            properties,
+            totalProperties,
+            categories
+        ] = await Promise.all([
+
+            Property.find(filter)
+                .select(
+                    '_id title description location price category images amenities maxGuests bedrooms bathrooms host isAvailable createdAt updatedAt'
+                )
+                .populate({
+                    path: 'host',
+                    select: '_id name email role profileImage'
+                })
+                .sort({
+                    createdAt: -1,
+                    _id: -1
+                })
+                .skip(skip)
+                .limit(pageSize)
+                .lean(),
+
+            Property.countDocuments(filter),
+
+            Property.distinct('category')
+
+        ]);
+
+        // Return response
+
+        res.status(200).json({
+
+            message: 'Properties fetched successfully',
+
+            properties,
+
+            categories: categories
+                .filter(item =>
+                    typeof item === 'string' &&
+                    item.trim() !== ''
+                )
+                .sort((a, b) => a.localeCompare(b)),
+
+            pagination: {
+
+                totalProperties,
+
+                currentPage,
+
+                limit: pageSize,
+
+                totalPages: Math.ceil(
+                    totalProperties / pageSize
+                )
+
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error('Admin get properties error:', error);
+
+        res.status(500).json({
+            message: 'Failed to fetch properties'
+        });
+
+    }
+
+};
+
+// ==========================================
 // EXPORT CONTROLLERS
 // ==========================================
 
 module.exports = {
     getDashboardStats,
-    getAllUsers
+    getAllUsers,
+    getAllProperties
 };
