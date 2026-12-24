@@ -10,11 +10,12 @@ const {
 const {
     getDashboardStats,
     getAllUsers,
-    getAllProperties
+    getAllProperties,
+    getAllBookings
 } = require('../controllers/adminController');
 
 // ==========================================
-// ADMIN DASHBOARD STATISTICS
+// ADMIN DASHBOARD
 // ==========================================
 
 router.get(
@@ -44,6 +45,17 @@ router.get(
     protect,
     adminOnly,
     getAllProperties
+);
+
+// ==========================================
+// ADMIN BOOKING MANAGEMENT
+// ==========================================
+
+router.get(
+    '/bookings',
+    protect,
+    adminOnly,
+    getAllBookings
 );
 
 module.exports = router;

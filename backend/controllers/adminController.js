@@ -450,11 +450,214 @@ const getAllProperties = async (req, res) => {
 };
 
 // ==========================================
+// GET ALL BOOKINGS WITH SEARCH AND FILTERS
+// ==========================================
+
+const getAllBookings = async (req, res) => {
+
+    try {
+
+        const {
+            search = '',
+            status = 'all',
+            page = '1',
+            limit = '10'
+        } = req.query;
+
+        if (
+            typeof search !== 'string' ||
+            typeof status !== 'string' ||
+            typeof page !== 'string' ||
+            typeof limit !== 'string'
+        ) {
+            return res.status(400).json({
+                message: 'Invalid query parameters'
+            });
+        }
+
+        const allowedStatuses = [
+            'all',
+            'pending',
+            'confirmed',
+            'completed',
+            'cancelled'
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: 'Invalid booking status'
+            });
+        }
+
+        const currentPage = Number(page);
+        const pageSize = Number(limit);
+
+        if (
+            !Number.isSafeInteger(currentPage) ||
+            currentPage < 1 ||
+            currentPage > 100000 ||
+            !Number.isSafeInteger(pageSize) ||
+            pageSize < 1 ||
+            pageSize > 100
+        ) {
+            return res.status(400).json({
+                message: 'Invalid pagination parameters'
+            });
+        }
+
+        const filter = {};
+
+        if (status !== 'all') {
+            filter.status = status;
+        }
+
+        const searchText = search.trim();
+
+        if (searchText.length > 100) {
+            return res.status(400).json({
+                message: 'Search must not exceed 100 characters'
+            });
+        }
+
+        if (searchText) {
+
+            const escapedSearch = searchText.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                '\\$&'
+            );
+
+            const searchRegex = {
+                $regex: escapedSearch,
+                $options: 'i'
+            };
+
+            const [guestIds, hostIds] = await Promise.all([
+
+                User.distinct('_id', {
+                    role: 'guest',
+                    $or: [
+                        { name: searchRegex },
+                        { email: searchRegex }
+                    ]
+                }),
+
+                User.distinct('_id', {
+                    role: 'host',
+                    $or: [
+                        { name: searchRegex },
+                        { email: searchRegex }
+                    ]
+                })
+
+            ]);
+
+            const propertyIds = await Property.distinct(
+                '_id',
+                {
+                    $or: [
+                        { title: searchRegex },
+                        { location: searchRegex },
+                        { host: { $in: hostIds } }
+                    ]
+                }
+            );
+
+            filter.$or = [
+                {
+                    guest: {
+                        $in: guestIds
+                    }
+                },
+                {
+                    property: {
+                        $in: propertyIds
+                    }
+                }
+            ];
+
+            if (/^[a-fA-F0-9]{24}$/.test(searchText)) {
+                filter.$or.push({
+                    _id: searchText
+                });
+            }
+
+        }
+
+        const skip = (currentPage - 1) * pageSize;
+
+        const [bookings, totalBookings] = await Promise.all([
+
+            Booking.find(filter)
+
+                .select(
+                    '_id property guest checkIn checkOut guests totalPrice status createdAt updatedAt'
+                )
+
+                .populate({
+                    path: 'guest',
+                    select: '_id name email phone profileImage'
+                })
+
+                .populate({
+                    path: 'property',
+                    select:
+                        '_id title location category price images host maxGuests',
+
+                    populate: {
+                        path: 'host',
+                        select: '_id name email profileImage'
+                    }
+                })
+
+                .sort({
+                    createdAt: -1,
+                    _id: -1
+                })
+
+                .skip(skip)
+                .limit(pageSize)
+                .lean(),
+
+            Booking.countDocuments(filter)
+
+        ]);
+
+        res.status(200).json({
+
+            message: 'Bookings fetched successfully',
+
+            bookings,
+
+            pagination: {
+                totalBookings,
+                currentPage,
+                limit: pageSize,
+                totalPages: Math.ceil(
+                    totalBookings / pageSize
+                )
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error('Admin get bookings error:', error);
+
+        res.status(500).json({
+            message: 'Failed to fetch bookings'
+        });
+
+    }
+
+};
+
+// ==========================================
 // EXPORT CONTROLLERS
 // ==========================================
 
 module.exports = {
     getDashboardStats,
     getAllUsers,
-    getAllProperties
+    getAllProperties,
+    getAllBookings
 };

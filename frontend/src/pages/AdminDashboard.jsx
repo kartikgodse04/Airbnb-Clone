@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 
 import { Navigate } from 'react-router-dom';
@@ -24,6 +23,7 @@ import api from '../services/api';
 
 import AdminUsers from './AdminUsers';
 import AdminProperties from './AdminProperties';
+import AdminBookings from './AdminBookings';
 
 import '../styles/AdminDashboard.css';
 
@@ -37,7 +37,8 @@ function AdminDashboard() {
 
     // Active admin sidebar section
 
-    const [activeSection, setActiveSection] = useState('dashboard');
+    const [activeSection, setActiveSection] =
+        useState('dashboard');
 
     // Fetch dashboard statistics
 
@@ -314,8 +315,21 @@ function AdminDashboard() {
 
                     <button
                         type="button"
-                        className="admin-menu-item"
-                        disabled
+                        className={
+                            `admin-menu-item ${
+                                activeSection === 'bookings'
+                                    ? 'active'
+                                    : ''
+                            }`
+                        }
+                        aria-current={
+                            activeSection === 'bookings'
+                                ? 'page'
+                                : undefined
+                        }
+                        onClick={() => {
+                            setActiveSection('bookings');
+                        }}
                     >
 
                         <CalendarCheck size={20} />
@@ -356,6 +370,14 @@ function AdminDashboard() {
 
                 )}
 
+                {/* Booking Management Section */}
+
+                {activeSection === 'bookings' && (
+
+                    <AdminBookings />
+
+                )}
+
                 {/* Dashboard Section */}
 
                 {activeSection === 'dashboard' && (
@@ -388,7 +410,9 @@ function AdminDashboard() {
                                 <RefreshCw
                                     size={18}
                                     className={
-                                        fetching ? 'admin-spin' : ''
+                                        fetching
+                                            ? 'admin-spin'
+                                            : ''
                                     }
                                 />
 
