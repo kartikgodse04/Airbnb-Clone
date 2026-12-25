@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 
 import {
@@ -16,7 +17,8 @@ import {
     Users,
     UserRound,
     CalendarDays,
-    IndianRupee
+    IndianRupee,
+    CreditCard
 } from 'lucide-react';
 
 import api from '../services/api';
@@ -37,6 +39,19 @@ const formatDate = (date) => {
         month: 'short',
         year: 'numeric',
         timeZone: 'UTC'
+    });
+};
+
+const formatDateTime = (date) => {
+    if (!date) return 'N/A';
+
+    return new Date(date).toLocaleString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Kolkata'
     });
 };
 
@@ -79,12 +94,103 @@ const handleImageError = (event) => {
     image.src = '/images/villa.jpg';
 };
 
+// Payment status configuration
+
+const paymentStatusConfig = {
+    paid: {
+        label: 'Paid',
+        background: '#dcfce7',
+        color: '#15803d'
+    },
+    unpaid: {
+        label: 'Unpaid',
+        background: '#fef3c7',
+        color: '#92400e'
+    },
+    refunded: {
+        label: 'Refunded',
+        background: '#dbeafe',
+        color: '#1d4ed8'
+    },
+    failed: {
+        label: 'Failed',
+        background: '#fee2e2',
+        color: '#b91c1c'
+    },
+    unknown: {
+        label: 'Unknown',
+        background: '#f1f5f9',
+        color: '#475569'
+    }
+};
+
+const PaymentBadge = ({ status }) => {
+
+    const config =
+        paymentStatusConfig[status] ||
+        paymentStatusConfig.unknown;
+
+    return (
+        <span
+            style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '6px 12px',
+                borderRadius: '20px',
+                fontSize: '12px',
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                background: config.background,
+                color: config.color
+            }}
+        >
+            {config.label}
+        </span>
+    );
+};
+
+const getPaymentAmount = (payment) => {
+
+    if (!payment) return 'N/A';
+
+    const amount =
+        payment.amountInRupees ??
+        (
+            typeof payment.amount === 'number'
+                ? payment.amount / 100
+                : null
+        );
+
+    return amount === null
+        ? 'N/A'
+        : formatPrice(amount);
+};
+
+const getPaymentMethod = (payment) => {
+
+    if (!payment) return 'N/A';
+
+    if (payment.provider === 'mock') {
+        return 'Mock Payment';
+    }
+
+    if (payment.provider === 'razorpay') {
+        return 'Razorpay';
+    }
+
+    return payment.provider || 'Unknown';
+};
+
 function AdminBookings() {
 
     const [bookings, setBookings] = useState([]);
     const [stats, setStats] = useState(null);
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('all');
+
+    const [paymentStatus, setPaymentStatus] =
+        useState('all');
+
     const [page, setPage] = useState(1);
     const [refresh, setRefresh] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -155,6 +261,7 @@ function AdminBookings() {
                         params: {
                             search: search.trim(),
                             status,
+                            paymentStatus,
                             page,
                             limit
                         },
@@ -208,7 +315,13 @@ function AdminBookings() {
             controller.abort();
         };
 
-    }, [search, status, page, refresh]);
+    }, [
+        search,
+        status,
+        paymentStatus,
+        page,
+        refresh
+    ]);
 
     // Close modal using Escape
 
@@ -250,13 +363,20 @@ function AdminBookings() {
         setPage(1);
     };
 
+    const handlePaymentStatus = (event) => {
+        setPaymentStatus(event.target.value);
+        setPage(1);
+    };
+
     const clearFilters = () => {
         setSearch('');
         setStatus('all');
+        setPaymentStatus('all');
         setPage(1);
     };
 
     const handleRefresh = () => {
+        setSelectedBooking(null);
         setRefresh(previous => previous + 1);
     };
 
@@ -314,8 +434,8 @@ function AdminBookings() {
                     <h1>Booking Management</h1>
 
                     <p>
-                        Monitor all reservations across
-                        the platform.
+                        Monitor reservations, payments and
+                        refunds across the platform.
                     </p>
 
                 </div>
@@ -374,7 +494,10 @@ function AdminBookings() {
 
             <div className="ab-panel">
 
-                <div className="ab-toolbar">
+                <div
+                    className="ab-toolbar"
+                    style={{ flexWrap: 'wrap' }}
+                >
 
                     <div className="ab-search">
 
@@ -383,13 +506,15 @@ function AdminBookings() {
                         <input
                             type="text"
                             aria-label="Search bookings"
-                            placeholder="Search guest, host, property or booking ID..."
+                            placeholder="Search guest, property, booking or transaction ID..."
                             value={search}
                             onChange={handleSearch}
                             maxLength={100}
                         />
 
                     </div>
+
+                    {/* Booking Status Filter */}
 
                     <select
                         className="ab-select"
@@ -399,7 +524,7 @@ function AdminBookings() {
                     >
 
                         <option value="all">
-                            All Statuses
+                            All Booking Statuses
                         </option>
 
                         <option value="pending">
@@ -416,6 +541,41 @@ function AdminBookings() {
 
                         <option value="cancelled">
                             Cancelled
+                        </option>
+
+                    </select>
+
+                    {/* Payment Status Filter */}
+
+                    <select
+                        className="ab-select"
+                        aria-label="Payment status"
+                        value={paymentStatus}
+                        onChange={handlePaymentStatus}
+                    >
+
+                        <option value="all">
+                            All Payments
+                        </option>
+
+                        <option value="paid">
+                            Paid
+                        </option>
+
+                        <option value="unpaid">
+                            Unpaid
+                        </option>
+
+                        <option value="refunded">
+                            Refunded
+                        </option>
+
+                        <option value="failed">
+                            Failed
+                        </option>
+
+                        <option value="unknown">
+                            Unknown
                         </option>
 
                     </select>
@@ -487,9 +647,15 @@ function AdminBookings() {
 
                 ) : (
 
-                    <div className="ab-table-wrapper">
+                    <div
+                        className="ab-table-wrapper"
+                        style={{ overflowX: 'auto' }}
+                    >
 
-                        <table className="ab-table">
+                        <table
+                            className="ab-table"
+                            style={{ minWidth: '1250px' }}
+                        >
 
                             <thead>
 
@@ -501,8 +667,10 @@ function AdminBookings() {
                                     <th>Check-in</th>
                                     <th>Check-out</th>
                                     <th>Guests</th>
-                                    <th>Total Amount</th>
-                                    <th>Status</th>
+                                    <th>Booking Amount</th>
+                                    <th>Booking Status</th>
+                                    <th>Payment Status</th>
+                                    <th>Payment Amount</th>
                                     <th>Actions</th>
 
                                 </tr>
@@ -606,6 +774,40 @@ function AdminBookings() {
                                             >
                                                 {booking.status}
                                             </span>
+
+                                        </td>
+
+                                        {/* Payment Status */}
+
+                                        <td>
+
+                                            <PaymentBadge
+                                                status={booking.paymentStatus}
+                                            />
+
+                                        </td>
+
+                                        {/* Payment Amount */}
+
+                                        <td>
+
+                                            <div className="ab-person">
+
+                                                <strong>
+                                                    {getPaymentAmount(
+                                                        booking.payment
+                                                    )}
+                                                </strong>
+
+                                                <small>
+                                                    {booking.payment
+                                                        ? getPaymentMethod(
+                                                            booking.payment
+                                                        )
+                                                        : 'No payment record'}
+                                                </small>
+
+                                            </div>
 
                                         </td>
 
@@ -718,7 +920,7 @@ function AdminBookings() {
                                 </h2>
 
                                 <p>
-                                    Complete reservation information
+                                    Reservation and payment information
                                 </p>
 
                             </div>
@@ -766,15 +968,29 @@ function AdminBookings() {
 
                                 </div>
 
-                                <span
-                                    className={
-                                        `ab-status ${selectedBooking.status}`
-                                    }
+                                <div
+                                    style={{
+                                        display: 'flex',
+                                        flexWrap: 'wrap',
+                                        gap: '8px'
+                                    }}
                                 >
 
-                                    {selectedBooking.status}
+                                    <span
+                                        className={
+                                            `ab-status ${selectedBooking.status}`
+                                        }
+                                    >
 
-                                </span>
+                                        {selectedBooking.status}
+
+                                    </span>
+
+                                    <PaymentBadge
+                                        status={selectedBooking.paymentStatus}
+                                    />
+
+                                </div>
 
                             </div>
 
@@ -876,6 +1092,272 @@ function AdminBookings() {
                                     </small>
 
                                 </div>
+
+                            </div>
+
+                            {/* Payment Information */}
+
+                            <div className="ab-info-section">
+
+                                <h3>
+
+                                    <CreditCard size={20} />
+                                    Payment Information
+
+                                </h3>
+
+                                <div className="ab-info-row">
+
+                                    <span>Payment Status</span>
+
+                                    <PaymentBadge
+                                        status={selectedBooking.paymentStatus}
+                                    />
+
+                                </div>
+
+                                {selectedBooking.payment ? (
+
+                                    <>
+
+                                        <div className="ab-info-row">
+
+                                            <span>Payment Method</span>
+
+                                            <strong>
+
+                                                {getPaymentMethod(
+                                                    selectedBooking.payment
+                                                )}
+
+                                            </strong>
+
+                                        </div>
+
+                                        <div className="ab-info-row">
+
+                                            <span>Transaction ID</span>
+
+                                            <strong
+                                                style={{
+                                                    overflowWrap: 'anywhere',
+                                                    minWidth: 0,
+                                                    textAlign: 'right'
+                                                }}
+                                            >
+
+                                                {selectedBooking.payment.transactionId ||
+                                                    'N/A'}
+
+                                            </strong>
+
+                                        </div>
+
+                                        <div className="ab-info-row">
+
+                                            <span>Transaction Amount</span>
+
+                                            <strong>
+
+                                                {getPaymentAmount(
+                                                    selectedBooking.payment
+                                                )}
+
+                                            </strong>
+
+                                        </div>
+
+                                        <div className="ab-info-row">
+
+                                            <span>Currency</span>
+
+                                            <strong>
+
+                                                {selectedBooking.payment.currency ||
+                                                    'N/A'}
+
+                                            </strong>
+
+                                        </div>
+
+                                        <div className="ab-info-row">
+
+                                            <span>Transaction Status</span>
+
+                                            <strong
+                                                style={{
+                                                    textTransform: 'capitalize'
+                                                }}
+                                            >
+
+                                                {selectedBooking.payment.status ||
+                                                    'N/A'}
+
+                                            </strong>
+
+                                        </div>
+
+                                        <div className="ab-info-row">
+
+                                            <span>Paid On (IST)</span>
+
+                                            <strong>
+
+                                                {formatDateTime(
+                                                    selectedBooking.payment.paidAt
+                                                )}
+
+                                            </strong>
+
+                                        </div>
+
+                                        {selectedBooking.payment.status ===
+                                            'refunded' && (
+
+                                            <>
+
+                                                <div className="ab-info-row">
+
+                                                    <span>Refund Amount</span>
+
+                                                    <strong>
+
+                                                        {getPaymentAmount(
+                                                            selectedBooking.payment
+                                                        )}
+
+                                                    </strong>
+
+                                                </div>
+
+                                                <div className="ab-info-row">
+
+                                                    <span>Refunded On (IST)</span>
+
+                                                    <strong>
+
+                                                        {formatDateTime(
+                                                            selectedBooking.payment.refundedAt
+                                                        )}
+
+                                                    </strong>
+
+                                                </div>
+
+                                                <div
+                                                    style={{
+                                                        background: '#eff6ff',
+                                                        color: '#1d4ed8',
+                                                        border: '1px solid #bfdbfe',
+                                                        borderRadius: '10px',
+                                                        padding: '14px',
+                                                        marginTop: '12px',
+                                                        fontSize: '13px'
+                                                    }}
+                                                >
+
+                                                    <strong>
+                                                        Refund Completed
+                                                    </strong>
+
+                                                    <p
+                                                        style={{
+                                                            margin: '6px 0 0'
+                                                        }}
+                                                    >
+
+                                                        {selectedBooking.payment.provider ===
+                                                            'mock'
+                                                            ? 'Mock payment refund completed successfully.'
+                                                            : 'The payment record is marked as refunded.'}
+
+                                                    </p>
+
+                                                </div>
+
+                                            </>
+
+                                        )}
+
+                                        {selectedBooking.payment.provider ===
+                                            'mock' && (
+
+                                            <div
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'flex-start',
+                                                    gap: '10px',
+                                                    padding: '14px',
+                                                    borderRadius: '10px',
+                                                    background: '#fffbeb',
+                                                    border: '1px solid #fde68a',
+                                                    color: '#92400e',
+                                                    marginTop: '12px',
+                                                    fontSize: '13px'
+                                                }}
+                                            >
+
+                                                <AlertCircle
+                                                    size={19}
+                                                    style={{
+                                                        flexShrink: 0
+                                                    }}
+                                                />
+
+                                                <div>
+
+                                                    <strong>
+                                                        Simulated Payment
+                                                    </strong>
+
+                                                    <p
+                                                        style={{
+                                                            margin: '5px 0 0'
+                                                        }}
+                                                    >
+                                                        This transaction uses the
+                                                        mock payment gateway.
+                                                        No real money was
+                                                        charged or refunded.
+                                                    </p>
+
+                                                </div>
+
+                                            </div>
+
+                                        )}
+
+                                    </>
+
+                                ) : (
+
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            gap: '10px',
+                                            alignItems: 'center',
+                                            padding: '14px',
+                                            background: '#f8fafc',
+                                            color: '#475569',
+                                            border: '1px solid #e2e8f0',
+                                            borderRadius: '10px',
+                                            marginTop: '12px',
+                                            fontSize: '13px'
+                                        }}
+                                    >
+
+                                        <AlertCircle size={20} />
+
+                                        <span>
+
+                                            No payment transaction is
+                                            available for this booking.
+
+                                        </span>
+
+                                    </div>
+
+                                )}
 
                             </div>
 

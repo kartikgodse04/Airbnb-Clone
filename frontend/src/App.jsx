@@ -1,3 +1,4 @@
+
 import {
     BrowserRouter,
     Routes,
@@ -20,6 +21,7 @@ import HostBookings from './pages/HostBookings';
 import Wishlist from './pages/Wishlist';
 import Profile from './pages/Profile';
 import AdminDashboard from './pages/AdminDashboard';
+import Payment from './pages/Payment';
 
 // Authentication
 import { AuthProvider } from './context/AuthContext';
@@ -73,6 +75,12 @@ function App() {
                     <Route
                         path="/my-bookings"
                         element={<MyBookings />}
+                    />
+
+                    {/* Payment Gateway */}
+                    <Route
+                        path="/payment/:bookingId"
+                        element={<Payment />}
                     />
 
                     {/* My Wishlist */}

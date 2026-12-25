@@ -391,3 +391,274 @@
         width: 100%;
     }
 }
+
+/* =========================================
+   HOST BOOKING PAYMENT DETAILS
+========================================= */
+
+.host-payment-section {
+    padding: 20px;
+    margin: 18px 0;
+    background: #fafafa;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    transition: border-color 0.2s ease;
+}
+
+.host-payment-section:hover {
+    border-color: #d1d5db;
+}
+
+/* Payment heading */
+
+.host-payment-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.host-payment-heading svg {
+    color: #ff385c;
+    flex-shrink: 0;
+}
+
+.host-payment-heading h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #222222;
+}
+
+/* Payment status row */
+
+.host-payment-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: #717171;
+    font-size: 14px;
+}
+
+/* Payment status badges */
+
+.host-payment-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Paid */
+
+.host-payment-badge.paid {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* Unpaid */
+
+.host-payment-badge.unpaid {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+/* Refunded */
+
+.host-payment-badge.refunded {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* Failed */
+
+.host-payment-badge.failed {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* Unknown */
+
+.host-payment-badge.unknown {
+    background: #eeeeee;
+    color: #666666;
+}
+
+/* Payment messages */
+
+.host-payment-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.host-payment-message svg {
+    flex-shrink: 0;
+}
+
+.host-payment-message.paid {
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+.host-payment-message.unpaid {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.host-payment-message.refunded {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.host-payment-message.failed {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.host-payment-message.unknown {
+    background: #f1f1f1;
+    color: #666666;
+}
+
+/* Payment amount */
+
+.host-payment-amount {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 15px;
+    margin-top: 15px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.host-payment-amount span {
+    color: #717171;
+    font-size: 13px;
+}
+
+.host-payment-amount strong {
+    font-size: 17px;
+    font-weight: 700;
+    color: #222222;
+}
+
+/* Payment required note */
+
+.host-payment-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 0;
+    color: #b45309;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.host-payment-note svg {
+    flex-shrink: 0;
+}
+
+/* Mock payment disclaimer */
+
+.host-payment-disclaimer {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: #717171;
+    line-height: 1.5;
+}
+
+/* Disabled booking buttons */
+
+.booking-accept:disabled,
+.booking-reject:disabled,
+.booking-complete:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Keyboard accessibility */
+
+.booking-accept:focus-visible,
+.booking-reject:focus-visible,
+.booking-complete:focus-visible {
+    outline: 2px solid #ff385c;
+    outline-offset: 3px;
+}
+
+/* Tablet responsive */
+
+@media (max-width: 768px) {
+
+    .host-payment-section {
+        padding: 16px;
+    }
+
+    .host-payment-heading h3 {
+        font-size: 16px;
+    }
+
+}
+
+/* Mobile responsive */
+
+@media (max-width: 600px) {
+
+    .host-payment-section {
+        padding: 14px;
+        margin: 14px 0;
+        border-radius: 12px;
+    }
+
+    .host-payment-heading {
+        margin-bottom: 14px;
+    }
+
+    .host-payment-heading h3 {
+        font-size: 15px;
+    }
+
+    .host-payment-row {
+        font-size: 13px;
+    }
+
+    .host-payment-badge {
+        font-size: 11px;
+        padding: 6px 12px;
+    }
+
+    .host-payment-message {
+        font-size: 12px;
+        padding: 10px;
+    }
+
+    .host-payment-amount span {
+        font-size: 12px;
+    }
+
+    .host-payment-amount strong {
+        font-size: 15px;
+    }
+
+    .host-payment-note {
+        font-size: 12px;
+    }
+
+    .host-payment-disclaimer {
+        font-size: 11px;
+    }
+
+}

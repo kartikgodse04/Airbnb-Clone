@@ -645,3 +645,274 @@
         transform: none;
     }
 }
+
+/* ========================================
+   BOOKING PAYMENT DETAILS
+======================================== */
+
+.booking-payment-section {
+    margin: 16px 0;
+    padding: 20px;
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 16px;
+    transition: border-color 0.2s ease;
+}
+
+.booking-payment-section:hover {
+    border-color: #d8d8d8;
+}
+
+/* Payment heading */
+
+.booking-payment-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #222222;
+    margin-bottom: 18px;
+}
+
+.booking-payment-heading h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.booking-payment-heading svg {
+    color: #ff385c;
+    flex-shrink: 0;
+}
+
+/* Payment status row */
+
+.booking-payment-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #717171;
+}
+
+/* Payment status badge */
+
+.payment-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.payment-status-badge.paid {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.payment-status-badge.unpaid {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.payment-status-badge.refunded {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.payment-status-badge.failed {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.payment-status-badge.unknown {
+    background: #eeeeee;
+    color: #666666;
+}
+
+/* Payment information messages */
+
+.payment-info-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.payment-info-message svg {
+    flex-shrink: 0;
+}
+
+.payment-info-message.paid {
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+.payment-info-message.unpaid {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.payment-info-message.refunded {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.payment-info-message.failed {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+/* Host confirmation message */
+
+.payment-host-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: #717171;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.payment-host-message svg {
+    flex-shrink: 0;
+    color: #d97706;
+}
+
+/* Pay Now and Retry Payment button */
+
+.booking-pay-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    margin-top: 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg,
+        #ff385c,
+        #d70466
+    );
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.booking-pay-button:hover {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(255, 56, 92, 0.2);
+}
+
+.booking-pay-button:active {
+    transform: translateY(0);
+}
+
+/* View Payment Details button */
+
+.booking-payment-details-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-top: 14px;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    color: #222222;
+    background: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.booking-payment-details-button:hover {
+    background: #f3f3f3;
+    border-color: #222222;
+    color: #222222;
+}
+
+.booking-pay-button:focus-visible,
+.booking-payment-details-button:focus-visible {
+    outline: 2px solid #ff385c;
+    outline-offset: 3px;
+}
+
+/* Responsive payment section */
+
+@media (max-width: 768px) {
+
+    .booking-payment-section {
+        padding: 16px;
+    }
+
+    .booking-payment-heading h3 {
+        font-size: 16px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .booking-payment-section {
+        padding: 14px;
+        margin: 12px 0;
+        border-radius: 12px;
+    }
+
+    .booking-payment-heading {
+        margin-bottom: 14px;
+    }
+
+    .booking-payment-heading h3 {
+        font-size: 15px;
+    }
+
+    .booking-payment-row {
+        font-size: 13px;
+    }
+
+    .payment-status-badge {
+        padding: 6px 11px;
+        font-size: 11px;
+    }
+
+    .payment-info-message {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .booking-pay-button {
+        font-size: 13px;
+        padding: 12px;
+    }
+
+    .booking-payment-details-button {
+        font-size: 12px;
+        padding: 11px;
+    }
+
+}

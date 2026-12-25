@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 
@@ -216,7 +217,7 @@ function PropertyDetails() {
 
     };
 
-    // Create booking
+    // Create booking and redirect to payment
 
     const handleBooking = async (event) => {
 
@@ -374,6 +375,10 @@ function PropertyDetails() {
                 }
             );
 
+            // Get newly created booking ID
+
+            const bookingId = response.data.booking?._id;
+
             setSuccess(
                 response.data.message ||
                 'Booking created successfully'
@@ -387,6 +392,22 @@ function PropertyDetails() {
 
             setCheckIn('');
             setCheckOut('');
+
+            // Handle missing booking ID
+
+            if (!bookingId) {
+
+                setSuccess(
+                    'Booking created. Please check My Bookings.'
+                );
+
+                return;
+
+            }
+
+            // Redirect to payment gateway
+
+            navigate(`/payment/${bookingId}`);
 
         } catch (err) {
 

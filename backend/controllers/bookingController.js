@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const Booking = require('../models/Booking');
 const Property = require('../models/Property');
+const Payment = require('../models/Payment');
+
 
 // Validate date format
 const isValidDate = (value) => {
@@ -160,53 +162,153 @@ const getMyBookings = async (req, res) => {
 };
 
 // Cancel booking
+
+// Cancel booking with mock refund
 const cancelBooking = async (req, res) => {
+
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+        return res.status(400).json({
+            message: 'Invalid booking ID'
+        });
+    }
+
+    let session;
+
     try {
-        const booking = await Booking.findById(
-            req.params.id
-        );
 
-        if (!booking) {
-            return res.status(404).json({
-                message: 'Booking not found'
-            });
-        }
+        session = await mongoose.startSession();
 
-        if (
-            booking.guest.toString() !== req.user.id
-        ) {
-            return res.status(403).json({
-                message: 'Access denied'
-            });
-        }
+        let result;
 
-        if (booking.status === 'cancelled') {
-            return res.status(400).json({
-                message: 'Booking already cancelled'
-            });
-        }
+        await session.withTransaction(async () => {
 
-        if (booking.status === 'completed') {
-            return res.status(400).json({
-                message: 'Completed bookings cannot be cancelled'
-            });
-        }
+            const booking = await Booking
+                .findById(id)
+                .session(session);
 
-        booking.status = 'cancelled';
+            if (!booking) {
+                throw Object.assign(
+                    new Error('Booking not found'),
+                    { statusCode: 404 }
+                );
+            }
 
-        await booking.save();
+            if (
+                booking.guest.toString() !==
+                req.user.id.toString()
+            ) {
+                throw Object.assign(
+                    new Error('Access denied'),
+                    { statusCode: 403 }
+                );
+            }
 
-        res.status(200).json({
-            message: 'Booking cancelled successfully',
-            booking
+            if (booking.status === 'cancelled') {
+                throw Object.assign(
+                    new Error('Booking already cancelled'),
+                    { statusCode: 400 }
+                );
+            }
+
+            if (booking.status === 'completed') {
+                throw Object.assign(
+                    new Error('Completed bookings cannot be cancelled'),
+                    { statusCode: 400 }
+                );
+            }
+
+            if (booking.checkOut <= new Date()) {
+                throw Object.assign(
+                    new Error('Expired bookings cannot be cancelled'),
+                    { statusCode: 400 }
+                );
+            }
+
+            let refund = null;
+
+            if (booking.paymentStatus === 'paid') {
+
+                const payment = await Payment.findOne({
+                    _id: booking.payment,
+                    booking: booking._id,
+                    guest: booking.guest,
+                    status: 'success'
+                }).session(session);
+
+                if (!payment) {
+                    throw Object.assign(
+                        new Error('Valid payment record not found'),
+                        { statusCode: 409 }
+                    );
+                }
+
+                if (payment.provider !== 'mock') {
+                    throw Object.assign(
+                        new Error('Real payment refunds are not supported'),
+                        { statusCode: 409 }
+                    );
+                }
+
+                payment.status = 'refunded';
+                payment.refundedAt = new Date();
+
+                await payment.save({ session });
+
+                booking.paymentStatus = 'refunded';
+
+                refund = {
+                    transactionId: payment.transactionId,
+                    amount: payment.amount,
+                    currency: payment.currency,
+                    status: payment.status,
+                    refundedAt: payment.refundedAt,
+                    simulated: true
+                };
+            }
+
+            booking.status = 'cancelled';
+
+            await booking.save({ session });
+
+            result = {
+                booking,
+                refund
+            };
+
+        });
+
+        return res.status(200).json({
+            message: result.refund
+                ? 'Booking cancelled and mock refund successful'
+                : 'Booking cancelled successfully',
+
+            booking: result.booking,
+            refund: result.refund
         });
 
     } catch (error) {
-        res.status(
-            error.name === 'CastError' ? 400 : 500
+
+        console.error(
+            'Cancellation error:',
+            error.message
+        );
+
+        return res.status(
+            error.statusCode || 500
         ).json({
-            message: 'Failed to cancel booking'
+            message: error.statusCode
+                ? error.message
+                : 'Failed to cancel booking'
         });
+
+    } finally {
+
+        if (session) {
+            await session.endSession();
+        }
+
     }
 };
 

@@ -45,6 +45,25 @@ const bookingSchema = new mongoose.Schema({
             'completed'
         ],
         default: 'pending'
+    },
+
+    // Payment status
+    paymentStatus: {
+        type: String,
+        enum: [
+            'unpaid',
+            'paid',
+            'failed',
+            'refunded'
+        ],
+        default: 'unpaid'
+    },
+
+    // Reference to payment record
+    payment: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Payment',
+        default: null
     }
 
 }, {

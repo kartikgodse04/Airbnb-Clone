@@ -1,8 +1,10 @@
 
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Property = require('../models/Property');
 const Booking = require('../models/Booking');
 const Review = require('../models/Review');
+const Payment = require('../models/Payment');
 
 // ==========================================
 // GET ADMIN DASHBOARD STATISTICS
@@ -450,7 +452,8 @@ const getAllProperties = async (req, res) => {
 };
 
 // ==========================================
-// GET ALL BOOKINGS WITH SEARCH AND FILTERS
+// GET ALL BOOKINGS WITH SEARCH,
+// BOOKING STATUS AND PAYMENT FILTERS
 // ==========================================
 
 const getAllBookings = async (req, res) => {
@@ -460,13 +463,17 @@ const getAllBookings = async (req, res) => {
         const {
             search = '',
             status = 'all',
+            paymentStatus = 'all',
             page = '1',
             limit = '10'
         } = req.query;
 
+        // Validate query parameters
+
         if (
             typeof search !== 'string' ||
             typeof status !== 'string' ||
+            typeof paymentStatus !== 'string' ||
             typeof page !== 'string' ||
             typeof limit !== 'string'
         ) {
@@ -474,6 +481,8 @@ const getAllBookings = async (req, res) => {
                 message: 'Invalid query parameters'
             });
         }
+
+        // Allowed booking statuses
 
         const allowedStatuses = [
             'all',
@@ -488,6 +497,25 @@ const getAllBookings = async (req, res) => {
                 message: 'Invalid booking status'
             });
         }
+
+        // Allowed payment statuses
+
+        const allowedPaymentStatuses = [
+            'all',
+            'unpaid',
+            'paid',
+            'failed',
+            'refunded',
+            'unknown'
+        ];
+
+        if (!allowedPaymentStatuses.includes(paymentStatus)) {
+            return res.status(400).json({
+                message: 'Invalid payment status'
+            });
+        }
+
+        // Validate pagination
 
         const currentPage = Number(page);
         const pageSize = Number(limit);
@@ -507,9 +535,25 @@ const getAllBookings = async (req, res) => {
 
         const filter = {};
 
+        // Filter by booking status
+
         if (status !== 'all') {
             filter.status = status;
         }
+
+        // Filter by payment status
+
+        if (paymentStatus === 'unknown') {
+
+            filter.paymentStatus = null;
+
+        } else if (paymentStatus !== 'all') {
+
+            filter.paymentStatus = paymentStatus;
+
+        }
+
+        // Validate search text
 
         const searchText = search.trim();
 
@@ -518,6 +562,8 @@ const getAllBookings = async (req, res) => {
                 message: 'Search must not exceed 100 characters'
             });
         }
+
+        // Search bookings
 
         if (searchText) {
 
@@ -531,7 +577,13 @@ const getAllBookings = async (req, res) => {
                 $options: 'i'
             };
 
-            const [guestIds, hostIds] = await Promise.all([
+            // Find matching guests, hosts and payments
+
+            const [
+                guestIds,
+                hostIds,
+                paymentBookingIds
+            ] = await Promise.all([
 
                 User.distinct('_id', {
                     role: 'guest',
@@ -547,9 +599,15 @@ const getAllBookings = async (req, res) => {
                         { name: searchRegex },
                         { email: searchRegex }
                     ]
+                }),
+
+                Payment.distinct('booking', {
+                    transactionId: searchRegex
                 })
 
             ]);
+
+            // Find matching properties
 
             const propertyIds = await Property.distinct(
                 '_id',
@@ -562,41 +620,64 @@ const getAllBookings = async (req, res) => {
                 }
             );
 
+            // Search conditions
+
             filter.$or = [
+
                 {
                     guest: {
                         $in: guestIds
                     }
                 },
+
                 {
                     property: {
                         $in: propertyIds
                     }
+                },
+
+                {
+                    _id: {
+                        $in: paymentBookingIds
+                    }
                 }
+
             ];
 
+            // Search by booking ID
+
             if (/^[a-fA-F0-9]{24}$/.test(searchText)) {
+
                 filter.$or.push({
                     _id: searchText
                 });
+
             }
 
         }
 
+        // Calculate pagination
+
         const skip = (currentPage - 1) * pageSize;
+
+        // Fetch bookings and payment details
 
         const [bookings, totalBookings] = await Promise.all([
 
             Booking.find(filter)
 
                 .select(
-                    '_id property guest checkIn checkOut guests totalPrice status createdAt updatedAt'
+                    '_id property guest checkIn checkOut guests totalPrice status paymentStatus payment createdAt updatedAt'
                 )
+
+                // Guest information
 
                 .populate({
                     path: 'guest',
                     select: '_id name email phone profileImage'
                 })
+
+                // Property and host information
 
                 .populate({
                     path: 'property',
@@ -607,6 +688,14 @@ const getAllBookings = async (req, res) => {
                         path: 'host',
                         select: '_id name email profileImage'
                     }
+                })
+
+                // Payment information
+
+                .populate({
+                    path: 'payment',
+                    select:
+                        '_id amount currency provider transactionId status paidAt refundedAt createdAt updatedAt'
                 })
 
                 .sort({
@@ -622,19 +711,53 @@ const getAllBookings = async (req, res) => {
 
         ]);
 
+        // Format payment details
+
+        const formattedBookings = bookings.map(booking => {
+
+            return {
+
+                ...booking,
+
+                paymentStatus:
+                    booking.paymentStatus || 'unknown',
+
+                payment: booking.payment
+                    ? {
+                        ...booking.payment,
+
+                        amountInRupees:
+                            booking.payment.amount / 100,
+
+                        simulated:
+                            booking.payment.provider === 'mock'
+                    }
+                    : null
+
+            };
+
+        });
+
+        // Return response
+
         res.status(200).json({
 
             message: 'Bookings fetched successfully',
 
-            bookings,
+            bookings: formattedBookings,
 
             pagination: {
+
                 totalBookings,
+
                 currentPage,
+
                 limit: pageSize,
+
                 totalPages: Math.ceil(
                     totalBookings / pageSize
                 )
+
             }
 
         });
