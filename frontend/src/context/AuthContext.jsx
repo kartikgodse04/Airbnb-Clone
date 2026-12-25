@@ -14,14 +14,73 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    // Load user and handle expired sessions
+
     useEffect(() => {
+
+        let active = true;
+
+        // Handle unauthorized API responses
+
+        const interceptor = api.interceptors.response.use(
+
+            (response) => response,
+
+            (error) => {
+
+                const requestUrl = error.config?.url || '';
+
+                const publicAuthRoutes = [
+                    '/auth/login',
+                    '/auth/register',
+                    '/auth/forgot-password',
+                    '/auth/reset-password',
+                    '/auth/change-password'
+                ];
+
+                const isPublicAuthRequest = publicAuthRoutes.some(
+                    (route) => requestUrl.split('?')[0].endsWith(route)
+                );
+
+                if (
+                    active &&
+                    error.response?.status === 401 &&
+                    !isPublicAuthRequest
+                ) {
+
+                    const currentToken = localStorage.getItem('token');
+
+                    const requestToken =
+                        error.config?.headers?.Authorization ||
+                        error.config?.headers?.authorization;
+
+                    if (
+                        currentToken &&
+                        requestToken === `Bearer ${currentToken}`
+                    ) {
+
+                        localStorage.removeItem('token');
+
+                        setUser(null);
+                    }
+                }
+
+                return Promise.reject(error);
+            }
+        );
+
+        // Load logged-in user
 
         const loadUser = async () => {
 
             const token = localStorage.getItem('token');
 
             if (!token) {
-                setLoading(false);
+
+                if (active) {
+                    setLoading(false);
+                }
+
                 return;
             }
 
@@ -29,28 +88,81 @@ export function AuthProvider({ children }) {
 
                 const response = await api.get('/auth/profile');
 
-                setUser(response.data.user);
+                if (
+                    active &&
+                    localStorage.getItem('token') === token
+                ) {
+
+                    setUser(response.data.user);
+                }
 
             } catch (error) {
 
-                if (error.response?.status === 401) {
-                    localStorage.removeItem('token');
-                }
+                if (
+                    active &&
+                    localStorage.getItem('token') === token
+                ) {
 
-                setUser(null);
+                    if (error.response?.status === 401) {
+                        localStorage.removeItem('token');
+                    }
+
+                    setUser(null);
+                }
 
             } finally {
 
-                setLoading(false);
-
+                if (active) {
+                    setLoading(false);
+                }
             }
         };
 
         loadUser();
 
+        // Synchronize logout across browser tabs
+
+        const handleStorageChange = (event) => {
+
+            if (
+                event.key === 'token' ||
+                event.key === null
+            ) {
+
+                if (!localStorage.getItem('token')) {
+
+                    setUser(null);
+
+                } else {
+
+                    loadUser();
+                }
+            }
+        };
+
+        window.addEventListener(
+            'storage',
+            handleStorageChange
+        );
+
+        // Cleanup
+
+        return () => {
+
+            active = false;
+
+            api.interceptors.response.eject(interceptor);
+
+            window.removeEventListener(
+                'storage',
+                handleStorageChange
+            );
+        };
+
     }, []);
 
     // Login user
+
     const login = async (email, password) => {
 
         const response = await api.post('/auth/login', {
@@ -72,6 +184,7 @@ export function AuthProvider({ children }) {
     };
 
     // Logout user
+
     const logout = () => {
 
         localStorage.removeItem('token');
@@ -80,6 +193,7 @@ export function AuthProvider({ children }) {
     };
 
     // Refresh user profile
+
     const refreshUser = async () => {
 
         const response = await api.get('/auth/profile');
@@ -90,6 +204,7 @@ export function AuthProvider({ children }) {
     };
 
     // Update user profile
+
     const updateProfile = async (profileData) => {
 
         const response = await api.put(
@@ -103,6 +218,7 @@ export function AuthProvider({ children }) {
     };
 
     // Change password
+
     const changePassword = async (passwordData) => {
 
         const response = await api.put(
@@ -110,10 +226,18 @@ export function AuthProvider({ children }) {
             passwordData
         );
 
+        // Logout after successful password change
+
+        if (response.data.requiresLogin) {
+
+            logout();
+        }
+
         return response.data;
     };
 
     // Upload profile image
+
     const uploadProfileImage = async (file) => {
 
         const formData = new FormData();
@@ -141,6 +265,7 @@ export function AuthProvider({ children }) {
     };
 
     // Remove profile image
+
     const removeProfileImage = async () => {
 
         const response = await api.delete(
@@ -163,6 +288,7 @@ export function AuthProvider({ children }) {
     };
 
     return (
+
         <AuthContext.Provider
             value={{
                 user,
@@ -176,11 +302,15 @@ export function AuthProvider({ children }) {
                 removeProfileImage
             }}
         >
+
             {children}
+
         </AuthContext.Provider>
+
     );
 }
 
 export function useAuth() {
+
     return useContext(AuthContext);
 }

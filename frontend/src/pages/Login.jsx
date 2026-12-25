@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import '../styles/Auth.css';
 
 function Login() {
+
     const navigate = useNavigate();
     const { login } = useAuth();
 
@@ -14,27 +15,37 @@ function Login() {
     const [loading, setLoading] = useState(false);
 
     const handleLogin = async (e) => {
+
         e.preventDefault();
+
+        if (loading) return;
 
         setError('');
         setLoading(true);
 
         try {
+
             await login(email, password);
             navigate('/');
+
         } catch (err) {
+
             setError(
                 err.response?.data?.message ||
                 err.message ||
                 'Login failed'
             );
+
         } finally {
+
             setLoading(false);
         }
     };
 
     return (
+
         <div className="auth-page">
+
             <div className="auth-card">
 
                 <h1>Welcome back</h1>
@@ -44,33 +55,74 @@ function Login() {
                 </p>
 
                 {error && (
-                    <p className="auth-error">{error}</p>
+                    <p className="auth-error" role="alert">
+                        {error}
+                    </p>
                 )}
 
                 <form onSubmit={handleLogin}>
 
                     <div className="auth-group">
-                        <label>Email Address</label>
+
+                        <label htmlFor="login-email">
+                            Email Address
+                        </label>
 
                         <input
+                            id="login-email"
                             type="email"
                             placeholder="Enter your email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
+                            autoComplete="email"
+                            disabled={loading}
                             required
                         />
+
                     </div>
 
                     <div className="auth-group">
-                        <label>Password</label>
+
+                        <label htmlFor="login-password">
+                            Password
+                        </label>
 
                         <input
+                            id="login-password"
                             type="password"
                             placeholder="Enter your password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            autoComplete="current-password"
+                            disabled={loading}
                             required
                         />
+
+                    </div>
+
+                    {/* Forgot Password Link */}
+
+                    <div
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'flex-end',
+                            marginTop: '-5px',
+                            marginBottom: '20px'
+                        }}
+                    >
+
+                        <Link
+                            to="/forgot-password"
+                            style={{
+                                color: '#ff385c',
+                                fontSize: '14px',
+                                fontWeight: '600',
+                                textDecoration: 'none'
+                            }}
+                        >
+                            Forgot Password?
+                        </Link>
+
                     </div>
 
                     <button
@@ -84,11 +136,17 @@ function Login() {
                 </form>
 
                 <p className="auth-footer">
+
                     Don't have an account?{' '}
-                    <Link to="/register">Sign up</Link>
+
+                    <Link to="/register">
+                        Sign up
+                    </Link>
+
                 </p>
 
             </div>
+
         </div>
     );
 }

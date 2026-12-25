@@ -1,4 +1,3 @@
-
 import {
     BrowserRouter,
     Routes,
@@ -22,6 +21,8 @@ import Wishlist from './pages/Wishlist';
 import Profile from './pages/Profile';
 import AdminDashboard from './pages/AdminDashboard';
 import Payment from './pages/Payment';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 
 // Authentication
 import { AuthProvider } from './context/AuthContext';
@@ -63,6 +64,18 @@ function App() {
                     <Route
                         path="/register"
                         element={<Register />}
+                    />
+
+                    {/* Forgot Password */}
+                    <Route
+                        path="/forgot-password"
+                        element={<ForgotPassword />}
+                    />
+
+                    {/* Reset Password */}
+                    <Route
+                        path="/reset-password"
+                        element={<ResetPassword />}
                     />
 
                     {/* User Profile */}
