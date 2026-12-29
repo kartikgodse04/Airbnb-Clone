@@ -1,5 +1,7 @@
+
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 import '../styles/Auth.css';
@@ -11,6 +13,7 @@ function Login() {
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -87,39 +90,51 @@ function Login() {
                             Password
                         </label>
 
-                        <input
-                            id="login-password"
-                            type="password"
-                            placeholder="Enter your password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            autoComplete="current-password"
-                            disabled={loading}
-                            required
-                        />
+                        <div className="auth-password-wrapper">
+
+                            <input
+                                id="login-password"
+                                type={showPassword ? 'text' : 'password'}
+                                placeholder="Enter your password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                autoComplete="current-password"
+                                disabled={loading}
+                                required
+                            />
+
+                            <button
+                                type="button"
+                                className="auth-password-toggle"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                aria-label={
+                                    showPassword
+                                        ? 'Hide password'
+                                        : 'Show password'
+                                }
+                                title={
+                                    showPassword
+                                        ? 'Hide password'
+                                        : 'Show password'
+                                }
+                                disabled={loading}
+                            >
+                                {showPassword ? (
+                                    <EyeOff size={20} aria-hidden="true" />
+                                ) : (
+                                    <Eye size={20} aria-hidden="true" />
+                                )}
+                            </button>
+
+                        </div>
 
                     </div>
 
                     {/* Forgot Password Link */}
 
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'flex-end',
-                            marginTop: '-5px',
-                            marginBottom: '20px'
-                        }}
-                    >
+                    <div className="auth-forgot-password">
 
-                        <Link
-                            to="/forgot-password"
-                            style={{
-                                color: '#ff385c',
-                                fontSize: '14px',
-                                fontWeight: '600',
-                                textDecoration: 'none'
-                            }}
-                        >
+                        <Link to="/forgot-password">
                             Forgot Password?
                         </Link>
 

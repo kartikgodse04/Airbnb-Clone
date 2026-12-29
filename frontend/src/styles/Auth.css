@@ -1,3 +1,4 @@
+
 .auth-page {
     min-height: calc(100vh - 90px);
     display: flex;
@@ -58,6 +59,85 @@
 .auth-group select:focus {
     border-color: #ff385c;
 }
+
+/* Password Input Wrapper */
+
+.auth-password-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.auth-password-wrapper input {
+    width: 100%;
+    padding-right: 52px;
+}
+
+/* Show / Hide Password Button */
+
+.auth-password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #717171;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.auth-password-toggle:hover {
+    color: #ff385c;
+    background: #fff0f3;
+}
+
+.auth-password-toggle:focus-visible {
+    outline: 2px solid #ff385c;
+    outline-offset: 2px;
+}
+
+.auth-password-toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Hide browser's default password reveal icon */
+
+.auth-password-wrapper input::-ms-reveal,
+.auth-password-wrapper input::-ms-clear {
+    display: none;
+}
+
+/* Forgot Password Link */
+
+.auth-forgot-password {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -5px;
+    margin-bottom: 20px;
+}
+
+.auth-forgot-password a {
+    color: #ff385c;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-forgot-password a:hover {
+    text-decoration: underline;
+}
+
+/* Login and Register Button */
 
 .auth-button {
     width: 100%;
