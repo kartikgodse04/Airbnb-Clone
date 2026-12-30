@@ -1,7 +1,65 @@
-const path = require('path');
-const fs = require('fs/promises');
+const mongoose = require('mongoose');
+const ImageAsset = require('../models/ImageAsset');
 
-const validateImages = async (images) => {
+// Get valid Cloudinary public ID
+
+const getCloudinaryPublicId = (image) => {
+
+    try {
+
+        const url = new URL(image);
+
+        const cloudName =
+            process.env.CLOUDINARY_CLOUD_NAME;
+
+        if (!cloudName) {
+            return null;
+        }
+
+        const prefix =
+            `/${cloudName}/image/upload/`;
+
+        if (
+            url.origin !== 'https://res.cloudinary.com' ||
+            url.username ||
+            url.password ||
+            url.search ||
+            url.hash ||
+            !url.pathname.startsWith(prefix)
+        ) {
+            return null;
+        }
+
+        const assetPath = url.pathname
+            .slice(prefix.length)
+            .replace(/^v\d+\//, '');
+
+        const pattern =
+            /^airbnb\/properties\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.webp$/i;
+
+        if (!pattern.test(assetPath)) {
+            return null;
+        }
+
+        return assetPath.replace(/\.webp$/, '');
+
+    } catch (error) {
+
+        return null;
+    }
+};
+
+// Validate property images and ownership
+
+const validateImages = async (
+    images,
+    ownerId,
+    existingImages = []
+) => {
+
+    if (!mongoose.isValidObjectId(ownerId)) {
+        return 'Invalid image owner';
+    }
 
     if (!Array.isArray(images)) {
         return 'Images must be an array';
@@ -17,7 +75,15 @@ const validateImages = async (images) => {
 
     const uniqueImages = new Set();
 
+    const cloudinaryIds = new Set();
+
+    const previousImages = new Set(
+        existingImages
+    );
+
     for (const image of images) {
+
+        // Validate image string
 
         if (
             typeof image !== 'string' ||
@@ -27,66 +93,112 @@ const validateImages = async (images) => {
             return 'Invalid image path';
         }
 
+        // Prevent duplicate images
+
         if (uniqueImages.has(image)) {
             return 'Duplicate images are not allowed';
         }
 
         uniqueImages.add(image);
 
-        const uploadedImagePattern =
-            /^\/uploads\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.webp$/i;
+        // Cloudinary image validation
+
+        const publicId = getCloudinaryPublicId(image);
+
+        if (publicId) {
+
+            if (cloudinaryIds.has(publicId)) {
+                return 'Duplicate images are not allowed';
+            }
+
+            cloudinaryIds.add(publicId);
+
+            // Verify image ownership
+
+            const asset = await ImageAsset.findOne({
+
+                publicId,
+
+                url: image,
+
+                owner: ownerId
+
+            }).lean();
+
+            if (!asset) {
+
+                return 'Image is not registered or does not belong to your account';
+            }
+
+            // Verify image exists in Cloudinary
+
+            const cloudinary =
+                require('../config/cloudinary');
+
+            try {
+
+                const resource =
+                    await cloudinary.api.resource(
+                        publicId,
+                        {
+                            resource_type: 'image',
+                            type: 'upload'
+                        }
+                    );
+
+                if (
+                    resource.format !== 'webp' ||
+                    resource.secure_url !== image
+                ) {
+                    return 'Invalid Cloudinary image';
+                }
+
+            } catch (error) {
+
+                const status =
+                    error.error?.http_code ||
+                    error.http_code;
+
+                if (Number(status) === 404) {
+                    return 'Cloudinary image not found';
+                }
+
+                throw new Error(
+                    'Unable to verify Cloudinary image'
+                );
+            }
+
+            continue;
+        }
+
+        // Preserve existing legacy images
 
         const localImagePattern =
             /^\/images\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i;
 
-        let filePath;
+        const uploadedImagePattern =
+            /^\/uploads\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.webp$/i;
 
-        if (uploadedImagePattern.test(image)) {
+        if (
+            localImagePattern.test(image) ||
+            uploadedImagePattern.test(image)
+        ) {
 
-            filePath = path.join(
-                __dirname,
-                '../uploads',
-                path.basename(image)
-            );
+            if (!previousImages.has(image)) {
 
-        } else if (localImagePattern.test(image)) {
-
-            filePath = path.join(
-                __dirname,
-                '../../frontend/public/images',
-                path.basename(image)
-            );
-
-        } else {
-
-            return 'Invalid or unsupported image path';
-
-        }
-
-        try {
-
-            const file = await fs.stat(filePath);
-
-            if (!file.isFile()) {
-                return 'Invalid image file';
+                return 'Please upload new images using the image uploader';
             }
 
-        } catch (error) {
-
-            if (
-                error.code === 'ENOENT' ||
-                error.code === 'ENOTDIR'
-            ) {
-                return `Image file not found: ${image}`;
-            }
-
-            throw error;
-
+            continue;
         }
 
+        return 'Invalid or unsupported image path';
     }
 
     return null;
 };
 
-module.exports = { validateImages };
+module.exports = {
+    validateImages,
+    getCloudinaryPublicId
+};

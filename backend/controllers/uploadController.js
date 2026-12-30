@@ -2,54 +2,175 @@ const path = require('path');
 const fs = require('fs/promises');
 const { randomUUID } = require('crypto');
 const sharp = require('sharp');
+
 const User = require('../models/User');
+const ImageAsset = require('../models/ImageAsset');
 
-// Upload directories
+require('dotenv').config();
 
-const uploadDirectory = path.join(
-    __dirname,
-    '../uploads'
-);
+const cloudinary = require('../config/cloudinary');
+
+// Local profile directory
 
 const profileDirectory = path.join(
-    uploadDirectory,
-    'profiles'
+    __dirname,
+    '../uploads/profiles'
 );
 
-// Delete old profile image safely
+// Process and compress image
 
-const deleteProfileFile = async (imagePath) => {
+const processImage = async (buffer, size) => {
 
-    if (typeof imagePath !== 'string') {
-        return;
+    const image = sharp(buffer, {
+        limitInputPixels: 25000000
+    });
+
+    const metadata = await image.metadata();
+
+    if (
+        !['jpeg', 'png', 'webp']
+            .includes(metadata.format)
+    ) {
+        throw new Error('Invalid image format');
     }
 
-    const validPath =
-        /^\/uploads\/profiles\/[a-f0-9-]{36}\.webp$/i;
+    return image
+        .rotate()
+        .resize({
+            width: size,
+            height: size,
+            fit: 'inside',
+            withoutEnlargement: true
+        })
+        .webp({
+            quality: 85
+        })
+        .toBuffer();
+};
 
-    if (!validPath.test(imagePath)) {
-        return;
-    }
+// Upload image to Cloudinary
 
-    const filename = path.basename(imagePath);
+const uploadToCloudinary = (buffer, folder) => {
 
-    const filePath = path.join(
-        profileDirectory,
-        filename
-    );
+    return new Promise((resolve, reject) => {
+
+        const stream = cloudinary.uploader.upload_stream(
+            {
+                resource_type: 'image',
+                public_id: `${folder}/${randomUUID()}`,
+                format: 'webp',
+                overwrite: false
+            },
+            (error, result) => {
+
+                if (error) {
+                    return reject(error);
+                }
+
+                resolve(result);
+            }
+        );
+
+        stream.end(buffer);
+    });
+};
+
+// Delete Cloudinary image safely
+
+const deleteCloudinaryImage = async (publicId) => {
 
     try {
 
-        await fs.unlink(filePath);
+        const result = await cloudinary.uploader.destroy(
+            publicId,
+            {
+                resource_type: 'image',
+                invalidate: true
+            }
+        );
+
+        return ['ok', 'not found'].includes(result.result);
 
     } catch (error) {
 
-        if (error.code !== 'ENOENT') {
-            console.error(
-                'Profile image cleanup error:',
-                error.message
+        console.error('Cloudinary cleanup failed');
+
+        return false;
+    }
+};
+
+// Delete previous profile image
+
+const deleteProfileImage = async (imagePath) => {
+
+    if (typeof imagePath !== 'string' || !imagePath) {
+        return;
+    }
+
+    const localPattern =
+        /^\/uploads\/profiles\/[a-f0-9-]{36}\.webp$/i;
+
+    // Delete old local profile image
+
+    if (localPattern.test(imagePath)) {
+
+        try {
+
+            await fs.unlink(
+                path.join(
+                    profileDirectory,
+                    path.basename(imagePath)
+                )
             );
+
+        } catch (error) {
+
+            if (error.code !== 'ENOENT') {
+                console.error('Local image cleanup failed');
+            }
         }
+
+        return;
+    }
+
+    // Delete Cloudinary profile image
+
+    try {
+
+        const url = new URL(imagePath);
+
+        const prefix =
+            `/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/`;
+
+        if (
+            url.origin !== 'https://res.cloudinary.com' ||
+            url.username ||
+            url.password ||
+            url.search ||
+            url.hash ||
+            !url.pathname.startsWith(prefix)
+        ) {
+            return;
+        }
+
+        const assetPath = url.pathname
+            .slice(prefix.length)
+            .replace(/^v\d+\//, '');
+
+        const validPattern =
+            /^airbnb\/profiles\/[a-f0-9-]{36}\.webp$/i;
+
+        if (!validPattern.test(assetPath)) {
+            return;
+        }
+
+        const publicId = assetPath.replace(/\.webp$/, '');
+
+        await deleteCloudinaryImage(publicId);
+
+    } catch (error) {
+
+        console.error('Profile image cleanup failed');
     }
 };
 
@@ -57,63 +178,85 @@ const deleteProfileFile = async (imagePath) => {
 
 const uploadPropertyImages = async (req, res) => {
 
-    const savedFiles = [];
+    const uploadedImages = [];
 
     try {
 
+        // Only hosts can upload property images
+
+        if (req.user?.role !== 'host') {
+
+            return res.status(403).json({
+                message: 'Only hosts can upload property images'
+            });
+        }
+
         if (!req.files || req.files.length === 0) {
+
             return res.status(400).json({
                 message: 'Please select at least one image'
             });
         }
 
-        await fs.mkdir(uploadDirectory, {
-            recursive: true
-        });
+        if (req.files.length > 5) {
 
-        const images = [];
-
-        for (const file of req.files) {
-
-            const image = sharp(file.buffer, {
-                limitInputPixels: 25000000
+            return res.status(400).json({
+                message: 'Maximum 5 images are allowed'
             });
-
-            const metadata = await image.metadata();
-
-            if (
-                !['jpeg', 'png', 'webp']
-                    .includes(metadata.format)
-            ) {
-                throw new Error('Invalid image format');
-            }
-
-            const filename = `${randomUUID()}.webp`;
-
-            const filePath = path.join(
-                uploadDirectory,
-                filename
-            );
-
-            savedFiles.push(filePath);
-
-            await image
-                .rotate()
-                .resize({
-                    width: 1600,
-                    height: 1600,
-                    fit: 'inside',
-                    withoutEnlargement: true
-                })
-                .webp({
-                    quality: 85
-                })
-                .toFile(filePath);
-
-            images.push(`/uploads/${filename}`);
         }
 
-        res.status(201).json({
+        const processedImages = [];
+
+        // Validate all images before uploading
+
+        try {
+
+            for (const file of req.files) {
+
+                const buffer = await processImage(
+                    file.buffer,
+                    1600
+                );
+
+                processedImages.push(buffer);
+            }
+
+        } catch (error) {
+
+            return res.status(400).json({
+                message: 'Invalid or unsupported image'
+            });
+        }
+
+        // Upload images and register ownership
+
+        for (const buffer of processedImages) {
+
+            const result = await uploadToCloudinary(
+                buffer,
+                'airbnb/properties'
+            );
+
+            uploadedImages.push(result);
+
+            // Save image ownership in MongoDB
+
+            await ImageAsset.create({
+
+                publicId: result.public_id,
+
+                url: result.secure_url,
+
+                owner: req.user.id
+
+            });
+        }
+
+        const images = uploadedImages.map(
+            image => image.secure_url
+        );
+
+        return res.status(201).json({
             message: 'Images uploaded successfully',
             totalImages: images.length,
             images
@@ -121,17 +264,39 @@ const uploadPropertyImages = async (req, res) => {
 
     } catch (error) {
 
+        // Clean up images without ownership records.
+        // Registered images remain available for safe cleanup.
+
         await Promise.allSettled(
-            savedFiles.map(file => fs.unlink(file))
+
+            uploadedImages.map(async image => {
+
+                try {
+
+                    const registered = await ImageAsset.exists({
+                        publicId: image.public_id
+                    });
+
+                    if (!registered) {
+
+                        await deleteCloudinaryImage(
+                            image.public_id
+                        );
+                    }
+
+                } catch (cleanupError) {
+
+                    console.error(
+                        'Unable to verify image ownership for cleanup'
+                    );
+                }
+            })
         );
 
-        console.error(
-            'Upload error:',
-            error.message
-        );
+        console.error('Property image upload failed');
 
-        res.status(400).json({
-            message: 'Unable to process uploaded images'
+        return res.status(500).json({
+            message: 'Failed to upload property images'
         });
     }
 };
@@ -140,110 +305,72 @@ const uploadPropertyImages = async (req, res) => {
 
 const uploadUserProfileImage = async (req, res) => {
 
-    let savedFile = null;
+    let uploadedImage = null;
     let databaseUpdated = false;
 
     try {
 
         if (!req.file) {
+
             return res.status(400).json({
                 message: 'Please select a profile image'
             });
         }
 
-        // Find logged-in user
-
         const user = await User.findById(req.user.id);
 
         if (!user) {
+
             return res.status(404).json({
                 message: 'User not found'
             });
         }
 
-        // Create profile upload directory
-
-        await fs.mkdir(profileDirectory, {
-            recursive: true
-        });
-
-        // Generate unique filename
-
-        const filename = `${randomUUID()}.webp`;
-
-        const filePath = path.join(
-            profileDirectory,
-            filename
-        );
-
-        // Validate and process image
+        let buffer;
 
         try {
 
-            const image = sharp(req.file.buffer, {
-                limitInputPixels: 25000000
-            });
-
-            const metadata = await image.metadata();
-
-            if (
-                !['jpeg', 'png', 'webp']
-                    .includes(metadata.format)
-            ) {
-                return res.status(400).json({
-                    message: 'Invalid profile image format'
-                });
-            }
-
-            savedFile = filePath;
-
-            await image
-                .rotate()
-                .resize({
-                    width: 500,
-                    height: 500,
-                    fit: 'inside',
-                    withoutEnlargement: true
-                })
-                .webp({
-                    quality: 85
-                })
-                .toFile(filePath);
+            buffer = await processImage(
+                req.file.buffer,
+                500
+            );
 
         } catch (error) {
-
-            if (savedFile) {
-                await fs.unlink(savedFile).catch(() => {});
-            }
 
             return res.status(400).json({
                 message: 'Unable to process profile image'
             });
         }
 
-        // Generate profile image URL
+        uploadedImage = await uploadToCloudinary(
+            buffer,
+            'airbnb/profiles'
+        );
 
-        const profileImage =
-            `/uploads/profiles/${filename}`;
+        const profileImage = uploadedImage.secure_url;
 
-        // Update database and get previous image
+        // Update database and retrieve previous photo
 
         const previousUser = await User.findOneAndUpdate(
-            { _id: req.user.id },
+            {
+                _id: req.user.id
+            },
             {
                 $set: {
                     profileImage
                 }
             },
             {
-                new: false,
+                returnDocument: 'before',
                 runValidators: true
             }
         );
 
         if (!previousUser) {
 
-            await fs.unlink(savedFile).catch(() => {});
+            await deleteCloudinaryImage(
+                uploadedImage.public_id
+            );
 
             return res.status(404).json({
                 message: 'User not found'
@@ -252,30 +379,29 @@ const uploadUserProfileImage = async (req, res) => {
 
         databaseUpdated = true;
 
-        // Delete previous profile image
+        // Delete previous profile photo
 
-        await deleteProfileFile(
+        await deleteProfileImage(
             previousUser.profileImage
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Profile image uploaded successfully',
             profileImage
         });
 
     } catch (error) {
 
-        if (savedFile && !databaseUpdated) {
+        if (uploadedImage && !databaseUpdated) {
 
-            await fs.unlink(savedFile).catch(() => {});
+            await deleteCloudinaryImage(
+                uploadedImage.public_id
+            );
         }
 
-        console.error(
-            'Profile upload error:',
-            error.message
-        );
+        console.error('Profile image upload failed');
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to upload profile image'
         });
     }
@@ -288,49 +414,45 @@ const removeUserProfileImage = async (req, res) => {
     try {
 
         const previousUser = await User.findOneAndUpdate(
-            { _id: req.user.id },
+            {
+                _id: req.user.id
+            },
             {
                 $set: {
                     profileImage: ''
                 }
             },
             {
-                new: false,
+                returnDocument: 'before',
                 runValidators: true
             }
         );
 
         if (!previousUser) {
+
             return res.status(404).json({
                 message: 'User not found'
             });
         }
 
-        // Delete old profile image from storage
-
-        await deleteProfileFile(
+        await deleteProfileImage(
             previousUser.profileImage
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Profile image removed successfully',
             profileImage: ''
         });
 
     } catch (error) {
 
-        console.error(
-            'Profile image removal error:',
-            error.message
-        );
+        console.error('Profile image removal failed');
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to remove profile image'
         });
     }
 };
-
-// Export controller functions
 
 module.exports = {
     uploadPropertyImages,

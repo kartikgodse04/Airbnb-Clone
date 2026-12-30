@@ -4,7 +4,6 @@ const Review = require('../models/Review');
 
 const { validateImages } = require('../utils/validateImages');
 
-
 // Add new property
 
 const createProperty = async (req, res) => {
@@ -29,19 +28,18 @@ const createProperty = async (req, res) => {
             bathrooms
         } = req.body;
 
+        // Validate images and ownership
 
-        // Validate property images
-
-        const imageError = await validateImages(images);
+        const imageError = await validateImages(
+            images,
+            req.user.id
+        );
 
         if (imageError) {
             return res.status(400).json({
                 message: imageError
             });
         }
-
-
-        // Create property
 
         const property = await Property.create({
             title,
@@ -79,10 +77,8 @@ const createProperty = async (req, res) => {
                 ? error.message
                 : 'Failed to add property'
         });
-
     }
 };
-
 
 // Get all properties with search and filters
 
@@ -103,7 +99,6 @@ const getProperties = async (req, res) => {
             isAvailable: true
         };
 
-
         // Location filter
 
         if (location) {
@@ -123,9 +118,7 @@ const getProperties = async (req, res) => {
                 $regex: safeLocation,
                 $options: 'i'
             };
-
         }
-
 
         // Category filter
 
@@ -140,9 +133,7 @@ const getProperties = async (req, res) => {
             if (category.toLowerCase() !== 'all') {
                 filter.category = category;
             }
-
         }
-
 
         // Validate numeric filters
 
@@ -161,15 +152,11 @@ const getProperties = async (req, res) => {
                     Number(value) < 0
                 )
             ) {
-
                 return res.status(400).json({
                     message: 'Invalid filter value'
                 });
-
             }
-
         }
-
 
         // Validate price range
 
@@ -178,13 +165,10 @@ const getProperties = async (req, res) => {
             maxPrice !== undefined &&
             Number(minPrice) > Number(maxPrice)
         ) {
-
             return res.status(400).json({
                 message: 'Invalid price range'
             });
-
         }
-
 
         // Price filter
 
@@ -202,9 +186,7 @@ const getProperties = async (req, res) => {
             if (maxPrice !== undefined) {
                 filter.price.$lte = Number(maxPrice);
             }
-
         }
-
 
         // Guest capacity filter
 
@@ -214,19 +196,15 @@ const getProperties = async (req, res) => {
                 !Number.isInteger(Number(guests)) ||
                 Number(guests) < 1
             ) {
-
                 return res.status(400).json({
                     message: 'Invalid guest count'
                 });
-
             }
 
             filter.maxGuests = {
                 $gte: Number(guests)
             };
-
         }
-
 
         // Date availability filter
 
@@ -243,17 +221,14 @@ const getProperties = async (req, res) => {
                 !datePattern.test(checkIn) ||
                 !datePattern.test(checkOut)
             ) {
-
                 return res.status(400).json({
                     message:
                         'Valid check-in and check-out dates are required'
                 });
-
             }
 
             const startDate = new Date(checkIn);
             const endDate = new Date(checkOut);
-
 
             // Validate selected dates
 
@@ -263,44 +238,32 @@ const getProperties = async (req, res) => {
                 startDate.toISOString().slice(0, 10) !== checkIn ||
                 endDate.toISOString().slice(0, 10) !== checkOut
             ) {
-
                 return res.status(400).json({
                     message: 'Invalid dates'
                 });
-
             }
-
-
-            // Get today's date
 
             const today = new Date();
 
             today.setUTCHours(0, 0, 0, 0);
 
-
             // Prevent past check-in dates
 
             if (startDate < today) {
-
                 return res.status(400).json({
                     message: 'Check-in cannot be in the past'
                 });
-
             }
-
 
             // Validate checkout date
 
             if (endDate <= startDate) {
-
                 return res.status(400).json({
                     message: 'Check-out must be after check-in'
                 });
-
             }
 
-
-            // Find properties already booked
+            // Find already booked properties
 
             const bookedPropertyIds = await Booking.distinct(
                 'property',
@@ -319,15 +282,12 @@ const getProperties = async (req, res) => {
                 }
             );
 
-
-            // Exclude already booked properties
+            // Exclude booked properties
 
             filter._id = {
                 $nin: bookedPropertyIds
             };
-
         }
-
 
         // Fetch matching properties
 
@@ -347,10 +307,8 @@ const getProperties = async (req, res) => {
         res.status(500).json({
             message: 'Failed to fetch properties'
         });
-
     }
 };
-
 
 // Get single property
 
@@ -362,11 +320,9 @@ const getPropertyById = async (req, res) => {
         ).populate('host', 'name');
 
         if (!property) {
-
             return res.status(404).json({
                 message: 'Property not found'
             });
-
         }
 
         res.status(200).json(property);
@@ -383,10 +339,8 @@ const getPropertyById = async (req, res) => {
         ).json({
             message: 'Failed to fetch property'
         });
-
     }
 };
-
 
 // Update property
 
@@ -397,17 +351,12 @@ const updateProperty = async (req, res) => {
             req.params.id
         );
 
-
-        // Check property exists
-
         if (!property) {
 
             return res.status(404).json({
                 message: 'Property not found'
             });
-
         }
-
 
         // Verify host ownership
 
@@ -415,20 +364,19 @@ const updateProperty = async (req, res) => {
             req.user.role !== 'host' ||
             property.host.toString() !== String(req.user.id)
         ) {
-
             return res.status(403).json({
                 message: 'Access denied'
             });
-
         }
 
-
-        // Validate updated images
+        // Validate updated images and ownership
 
         if (req.body.images !== undefined) {
 
             const imageError = await validateImages(
-                req.body.images
+                req.body.images,
+                req.user.id,
+                property.images
             );
 
             if (imageError) {
@@ -436,11 +384,8 @@ const updateProperty = async (req, res) => {
                 return res.status(400).json({
                     message: imageError
                 });
-
             }
-
         }
-
 
         // Allowed property fields
 
@@ -458,19 +403,15 @@ const updateProperty = async (req, res) => {
             'isAvailable'
         ];
 
-
         // Update allowed fields only
 
         allowedFields.forEach(field => {
 
             if (req.body[field] !== undefined) {
+
                 property[field] = req.body[field];
             }
-
         });
-
-
-        // Save updated property
 
         await property.save();
 
@@ -496,10 +437,8 @@ const updateProperty = async (req, res) => {
                 ? error.message
                 : 'Failed to update property'
         });
-
     }
 };
-
 
 // Delete property
 
@@ -510,17 +449,12 @@ const deleteProperty = async (req, res) => {
             req.params.id
         );
 
-
-        // Check property exists
-
         if (!property) {
 
             return res.status(404).json({
                 message: 'Property not found'
             });
-
         }
-
 
         // Verify host ownership
 
@@ -528,13 +462,10 @@ const deleteProperty = async (req, res) => {
             req.user.role !== 'host' ||
             property.host.toString() !== String(req.user.id)
         ) {
-
             return res.status(403).json({
                 message: 'Access denied'
             });
-
         }
-
 
         // Check existing bookings
 
@@ -548,9 +479,7 @@ const deleteProperty = async (req, res) => {
                 message:
                     'Cannot delete a property with booking history. Mark it as unavailable instead.'
             });
-
         }
-
 
         // Check existing reviews
 
@@ -564,11 +493,10 @@ const deleteProperty = async (req, res) => {
                 message:
                     'Cannot delete a property with existing reviews. Mark it as unavailable instead.'
             });
-
         }
 
-
         // Delete property
+        // Unused image cleanup is handled separately
 
         await property.deleteOne();
 
@@ -588,10 +516,8 @@ const deleteProperty = async (req, res) => {
         ).json({
             message: 'Failed to delete property'
         });
-
     }
 };
-
 
 // Export controllers
 

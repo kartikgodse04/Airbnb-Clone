@@ -1,5 +1,47 @@
 const mongoose = require('mongoose');
 
+// Validate Cloudinary property image URL
+
+const isCloudinaryImage = (image) => {
+
+    try {
+
+        const url = new URL(image);
+
+        const cloudName =
+            process.env.CLOUDINARY_CLOUD_NAME;
+
+        if (!cloudName) {
+            return false;
+        }
+
+        const prefix =
+            `/${cloudName}/image/upload/`;
+
+        if (
+            url.origin !== 'https://res.cloudinary.com' ||
+            url.username ||
+            url.password ||
+            url.search ||
+            url.hash ||
+            !url.pathname.startsWith(prefix)
+        ) {
+            return false;
+        }
+
+        const assetPath = url.pathname.slice(
+            prefix.length
+        );
+
+        return /^(?:v\d+\/)?airbnb\/properties\/[a-f0-9-]{36}\.webp$/i
+            .test(assetPath);
+
+    } catch (error) {
+
+        return false;
+    }
+};
+
 const propertySchema = new mongoose.Schema({
 
     title: {
@@ -37,6 +79,7 @@ const propertySchema = new mongoose.Schema({
         validate: [
             {
                 validator: function (images) {
+
                     return (
                         Array.isArray(images) &&
                         images.length >= 1 &&
@@ -50,6 +93,7 @@ const propertySchema = new mongoose.Schema({
 
             {
                 validator: function (images) {
+
                     return (
                         new Set(images).size === images.length
                     );
@@ -61,13 +105,19 @@ const propertySchema = new mongoose.Schema({
 
             {
                 validator: function (images) {
+
                     return images.every(image =>
+
                         typeof image === 'string' &&
                         image.trim() !== '' &&
                         image === image.trim() &&
+
                         (
                             /^\/images\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(image) ||
-                            /^\/uploads\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.webp$/i.test(image)
+
+                            /^\/uploads\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.webp$/i.test(image) ||
+
+                            isCloudinaryImage(image)
                         )
                     );
                 },
