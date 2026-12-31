@@ -2,9 +2,10 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
 
-// Format user profile
+// ==========================================
+// FORMAT USER PROFILE
+// ==========================================
 
 const formatUser = (user) => {
     return {
@@ -21,7 +22,9 @@ const formatUser = (user) => {
     };
 };
 
-// Register user
+// ==========================================
+// REGISTER USER
+// ==========================================
 
 const registerUser = async (req, res) => {
 
@@ -72,10 +75,7 @@ const registerUser = async (req, res) => {
             });
         }
 
-        const hashedPassword = await bcrypt.hash(
-            password,
-            10
-        );
+        const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
             name: name.trim(),
@@ -85,7 +85,7 @@ const registerUser = async (req, res) => {
             tokenVersion: 0
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             message: 'Registration successful',
             user: formatUser(user)
         });
@@ -104,13 +104,15 @@ const registerUser = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Registration failed'
         });
     }
 };
 
-// Login user
+// ==========================================
+// LOGIN USER
+// ==========================================
 
 const loginUser = async (req, res) => {
 
@@ -165,7 +167,7 @@ const loginUser = async (req, res) => {
             }
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Login successful',
             token,
             user: formatUser(user)
@@ -173,13 +175,15 @@ const loginUser = async (req, res) => {
 
     } catch (error) {
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Login failed'
         });
     }
 };
 
-// Get logged-in user profile
+// ==========================================
+// GET LOGGED-IN USER PROFILE
+// ==========================================
 
 const getProfile = async (req, res) => {
 
@@ -196,19 +200,21 @@ const getProfile = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             user: formatUser(user)
         });
 
     } catch (error) {
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to load user profile'
         });
     }
 };
 
-// Update user profile
+// ==========================================
+// UPDATE USER PROFILE
+// ==========================================
 
 const updateProfile = async (req, res) => {
 
@@ -314,7 +320,7 @@ const updateProfile = async (req, res) => {
 
         await user.save();
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Profile updated successfully',
             user: formatUser(user)
         });
@@ -327,13 +333,15 @@ const updateProfile = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to update profile'
         });
     }
 };
 
-// Change user password
+// ==========================================
+// CHANGE USER PASSWORD
+// ==========================================
 
 const changePassword = async (req, res) => {
 
@@ -366,7 +374,7 @@ const changePassword = async (req, res) => {
 
         if (Buffer.byteLength(newPassword, 'utf8') > 72) {
             return res.status(400).json({
-                message: 'Password must not exceed 72 bytes'
+                message: 'New password must not exceed 72 bytes'
             });
         }
 
@@ -465,40 +473,102 @@ const changePassword = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Password changed successfully. Please login again.',
             requiresLogin: true
         });
 
     } catch (error) {
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to change password'
         });
     }
 };
 
 // ==========================================
-// EMAIL TRANSPORTER
+// BREVO EMAIL API
 // ==========================================
 
-const createEmailTransporter = () => {
+// Escape HTML special characters
 
-    return nodemailer.createTransport({
+const escapeHtml = (value) => String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
-        service: 'gmail',
+// Send email using Brevo HTTPS API
 
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS
-        },
+const sendBrevoEmail = async ({
+    to,
+    subject,
+    text,
+    resetUrl
+}) => {
 
-        connectionTimeout: 10000,
-        greetingTimeout: 10000,
-        socketTimeout: 20000
+    const safeText = escapeHtml(text.trim());
 
-    });
+    const safeLink = escapeHtml(resetUrl);
 
+    const htmlContent =
+        '<html><body><div style="font-family:Arial,sans-serif;line-height:1.6">' +
+        safeText
+            .replace(
+                safeLink,
+                () => `<a href="${safeLink}">${safeLink}</a>`
+            )
+            .replace(/\r?\n/g, '<br>') +
+        '</div></body></html>';
+
+    const response = await fetch(
+        'https://api.brevo.com/v3/smtp/email',
+        {
+            method: 'POST',
+
+            headers: {
+                'api-key': process.env.BREVO_API_KEY,
+                'Content-Type': 'application/json',
+                Accept: 'application/json'
+            },
+
+            body: JSON.stringify({
+
+                sender: {
+                    email: process.env.BREVO_SENDER_EMAIL,
+                    name: process.env.BREVO_SENDER_NAME ||
+                        'Student Project'
+                },
+
+                to: [
+                    {
+                        email: to
+                    }
+                ],
+
+                subject,
+
+                textContent: text.trim(),
+
+                htmlContent
+            }),
+
+            signal: AbortSignal.timeout(20000)
+        }
+    );
+
+    if (!response.ok) {
+
+        // Never log credentials or password reset links
+
+        console.error(
+            'Brevo email API returned HTTP status:',
+            response.status
+        );
+
+        throw new Error('Email provider rejected request');
+    }
 };
 
 // ==========================================
@@ -524,9 +594,11 @@ const forgotPassword = async (req, res) => {
             });
         }
 
-        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedEmail =
+            email.trim().toLowerCase();
 
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const emailRegex =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailRegex.test(normalizedEmail)) {
             return res.status(400).json({
@@ -534,11 +606,11 @@ const forgotPassword = async (req, res) => {
             });
         }
 
-        // Check email configuration
+        // Check Brevo configuration
 
         if (
-            !process.env.EMAIL_USER ||
-            !process.env.EMAIL_PASS ||
+            !process.env.BREVO_API_KEY ||
+            !process.env.BREVO_SENDER_EMAIL ||
             !process.env.FRONTEND_URL
         ) {
             return res.status(503).json({
@@ -592,6 +664,8 @@ const forgotPassword = async (req, res) => {
 
         try {
 
+            // Generate frontend password reset URL
+
             const resetUrl = new URL(
                 '/reset-password',
                 process.env.FRONTEND_URL
@@ -602,18 +676,19 @@ const forgotPassword = async (req, res) => {
                 resetToken
             );
 
-            const transporter = createEmailTransporter();
+            if (!['http:', 'https:'].includes(resetUrl.protocol)) {
+                throw new Error('Invalid frontend URL protocol');
+            }
 
-            await transporter.sendMail({
+            // Send password reset email through Brevo
 
-                from: {
-                    name: 'Airbnb Clone',
-                    address: process.env.EMAIL_USER
-                },
+            await sendBrevoEmail({
 
                 to: user.email,
 
                 subject: 'Reset Your Password',
+
+                resetUrl: resetUrl.toString(),
 
                 text: `
 Hello,
@@ -630,7 +705,6 @@ If you did not request a password reset, please ignore this email.
 
 Airbnb Clone Team
                 `
-
             });
 
         } catch (emailError) {
@@ -651,7 +725,7 @@ Airbnb Clone Team
                 }
             );
 
-            // Do not log reset tokens or credentials
+            // Never log reset tokens or credentials
 
             console.error(
                 'Password reset email delivery failed'
@@ -795,7 +869,6 @@ const resetPassword = async (req, res) => {
         // and invalidate existing JWT sessions atomically
 
         const updatedUser = await User.findOneAndUpdate(
-
             {
                 _id: user._id,
 
@@ -809,7 +882,6 @@ const resetPassword = async (req, res) => {
 
                 ...versionFilter
             },
-
             {
                 $set: {
                     password: hashedPassword,
@@ -821,12 +893,10 @@ const resetPassword = async (req, res) => {
                     tokenVersion: 1
                 }
             },
-
             {
                 returnDocument: 'after',
                 runValidators: true
             }
-
         );
 
         if (!updatedUser) {
